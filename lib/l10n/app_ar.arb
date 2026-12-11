@@ -45,5 +45,18 @@
   "catOther": "أخرى",
   "catSalary": "راتب",
   "catGift": "هدية",
-  "catExtra": "دخل إضافي"
+  "catExtra": "دخل إضافي",
+  "edit": "تعديل",
+  "delete": "حذف",
+  "deleted": "تم الحذف",
+  "undo": "تراجع",
+  "date": "التاريخ",
+  "yesterday": "أمس",
+  "search": "ابحث في الملاحظات أو الفئات",
+  "allCategories": "كل الفئات",
+  "noResults": "لا يوجد شيء لهذا الشهر.",
+  "editTransaction": "تعديل العملية",
+  "deleteConfirm": "حذف هذه العملية؟",
+  "cancel": "إلغاء",
+  "saved": "تم الحفظ"
 }

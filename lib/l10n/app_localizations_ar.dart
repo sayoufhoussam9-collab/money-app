@@ -146,4 +146,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get catExtra => 'دخل إضافي';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get deleted => 'تم الحذف';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get search => 'ابحث في الملاحظات أو الفئات';
+
+  @override
+  String get allCategories => 'كل الفئات';
+
+  @override
+  String get noResults => 'لا يوجد شيء لهذا الشهر.';
+
+  @override
+  String get editTransaction => 'تعديل العملية';
+
+  @override
+  String get deleteConfirm => 'حذف هذه العملية؟';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get saved => 'تم الحفظ';
 }
