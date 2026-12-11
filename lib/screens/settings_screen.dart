@@ -1,0 +1,63 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../settings_controller.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.settings});
+
+  final SettingsController settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    void soon() => ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l.comingSoon)));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.settings)),
+      body: ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) => ListView(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(l.language),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'en', label: Text('English')),
+                    ButtonSegment(value: 'ar', label: Text('العربية')),
+                  ],
+                  selected: {settings.locale?.languageCode ?? Localizations.localeOf(context).languageCode},
+                  onSelectionChanged: (s) => settings.setLocale(Locale(s.first)),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.brightness_6_outlined),
+              title: Text(l.theme),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: SegmentedButton<ThemeMode>(
+                  segments: [
+                    ButtonSegment(value: ThemeMode.system, label: Text(l.themeSystem)),
+                    ButtonSegment(value: ThemeMode.light, label: Text(l.themeLight)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text(l.themeDark)),
+                  ],
+                  selected: {settings.themeMode},
+                  onSelectionChanged: (s) => settings.setThemeMode(s.first),
+                ),
+              ),
+            ),
+            const Divider(),
+            ListTile(leading: const Icon(Icons.category_outlined), title: Text(l.categories), onTap: soon),
+            ListTile(leading: const Icon(Icons.repeat), title: Text(l.repeatingItems), onTap: soon),
+            ListTile(leading: const Icon(Icons.file_download_outlined), title: Text(l.exportCsv), onTap: soon),
+          ],
+        ),
+      ),
+    );
+  }
+}
