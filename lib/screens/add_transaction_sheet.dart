@@ -1,35 +1,55 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 
+import '../app_scope.dart';
+import '../data/database.dart';
 import '../l10n/app_localizations.dart';
 import '../models/category.dart';
 import '../theme.dart';
+import '../widgets/money_text.dart';
+import '../widgets/transaction_tile.dart';
 
-Future<void> showAddTransactionSheet(BuildContext context) {
+/// Opens the add sheet. Pass [existing] to edit a transaction instead.
+Future<void> showAddTransactionSheet(BuildContext context, {Transaction? existing}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => const AddTransactionSheet(),
+    builder: (_) => AddTransactionSheet(existing: existing),
   );
 }
 
-enum RepeatRule { never, weekly, monthly }
-
 /// The 3-tap add screen: type the amount, pick a category, save.
 class AddTransactionSheet extends StatefulWidget {
-  const AddTransactionSheet({super.key});
+  const AddTransactionSheet({super.key, this.existing});
+
+  final Transaction? existing;
 
   @override
   State<AddTransactionSheet> createState() => _AddTransactionSheetState();
 }
 
 class _AddTransactionSheetState extends State<AddTransactionSheet> {
-  TransactionType _type = TransactionType.expense;
-  String _amount = '';
+  late TransactionType _type;
+  late String _amount;
   String? _categoryId;
-  RepeatRule _repeat = RepeatRule.never;
-  final _note = TextEditingController();
+  late DateTime _date;
+  late final TextEditingController _note;
+  bool _saving = false;
+
+  bool get _isEdit => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _type = e == null ? TransactionType.expense : TransactionType.values[e.type];
+    _amount = e == null ? '' : centsToInput(e.amountCents);
+    _categoryId = e?.categoryId;
+    _date = e?.date ?? DateTime.now();
+    _note = TextEditingController(text: e?.note ?? '');
+  }
 
   @override
   void dispose() {
@@ -52,7 +72,61 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     });
   }
 
-  bool get _canSave => (double.tryParse(_amount) ?? 0) > 0 && _categoryId != null;
+  bool get _canSave => !_saving && parseCents(_amount) > 0 && _categoryId != null;
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(now.year - 10),
+      lastDate: DateTime(now.year + 1, 12, 31),
+    );
+    if (picked != null) {
+      // Keep the time of day so items on the same day stay in order.
+      setState(() => _date = DateTime(picked.year, picked.month, picked.day, _date.hour, _date.minute));
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final repo = AppScope.of(context).repo;
+    final cents = parseCents(_amount);
+    final e = widget.existing;
+    if (e == null) {
+      await repo.add(type: _type, amountCents: cents, categoryId: _categoryId!, note: _note.text, date: _date);
+    } else {
+      await repo.update(e.copyWith(
+        type: _type.index,
+        amountCents: cents,
+        categoryId: _categoryId!,
+        note: Value(_note.text),
+        date: _date,
+      ));
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _delete() async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.deleteConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.expense),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await AppScope.of(context).repo.delete(widget.existing!.id);
+    if (mounted) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +142,21 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_isEdit)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(l.editTransaction, style: theme.textTheme.titleMedium)),
+                    IconButton(
+                      key: const Key('deleteButton'),
+                      tooltip: l.delete,
+                      icon: const Icon(Icons.delete_outline, color: AppColors.expense),
+                      onPressed: _delete,
+                    ),
+                  ],
+                ),
+              ),
             SegmentedButton<TransactionType>(
               segments: [
                 ButtonSegment(value: TransactionType.expense, label: Text(l.expense), icon: const Icon(Icons.arrow_upward)),
@@ -112,20 +201,18 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
               children: [
                 Expanded(
                   child: TextField(
+                    key: const Key('noteField'),
                     controller: _note,
+                    textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(labelText: l.note, border: const OutlineInputBorder(), isDense: true),
                   ),
                 ),
                 const SizedBox(width: 8),
-                DropdownButton<RepeatRule>(
-                  value: _repeat,
-                  icon: const Icon(Icons.repeat),
-                  onChanged: (v) => setState(() => _repeat = v ?? RepeatRule.never),
-                  items: [
-                    DropdownMenuItem(value: RepeatRule.never, child: Text(l.repeatNever)),
-                    DropdownMenuItem(value: RepeatRule.weekly, child: Text(l.repeatWeekly)),
-                    DropdownMenuItem(value: RepeatRule.monthly, child: Text(l.repeatMonthly)),
-                  ],
+                OutlinedButton.icon(
+                  key: const Key('dateButton'),
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.calendar_today, size: 18),
+                  label: Text(friendlyDate(context, _date)),
                 ),
               ],
             ),
@@ -134,8 +221,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             const SizedBox(height: 12),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: color, minimumSize: const Size.fromHeight(52)),
-              // Saving to the database comes in milestone 2.
-              onPressed: _canSave ? () => Navigator.of(context).pop() : null,
+              onPressed: _canSave ? _save : null,
               child: Text(l.save, style: const TextStyle(fontSize: 18)),
             ),
           ],

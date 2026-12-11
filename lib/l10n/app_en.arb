@@ -45,5 +45,18 @@
   "catOther": "Other",
   "catSalary": "Salary",
   "catGift": "Gift",
-  "catExtra": "Extra income"
+  "catExtra": "Extra income",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "undo": "Undo",
+  "date": "Date",
+  "yesterday": "Yesterday",
+  "search": "Search notes or categories",
+  "allCategories": "All categories",
+  "noResults": "Nothing found for this month.",
+  "editTransaction": "Edit transaction",
+  "deleteConfirm": "Delete this transaction?",
+  "cancel": "Cancel",
+  "saved": "Saved"
 }

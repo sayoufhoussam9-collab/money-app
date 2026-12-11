@@ -49,3 +49,8 @@ const defaultCategories = <Category>[
   Category(id: 'extra', type: TransactionType.income, icon: Icons.add_card, color: Color(0xFF16A085)),
   Category(id: 'other_income', type: TransactionType.income, icon: Icons.more_horiz, color: Color(0xFF7F8C8D)),
 ];
+
+Category categoryById(String id) => defaultCategories.firstWhere(
+      (c) => c.id == id,
+      orElse: () => defaultCategories.firstWhere((c) => c.id == 'other_expense'),
+    );

@@ -149,4 +149,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catExtra => 'Extra income';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleted => 'Deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get search => 'Search notes or categories';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get noResults => 'Nothing found for this month.';
+
+  @override
+  String get editTransaction => 'Edit transaction';
+
+  @override
+  String get deleteConfirm => 'Delete this transaction?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get saved => 'Saved';
 }

@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_scope.dart';
+import '../data/database.dart';
+import '../data/transaction_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/money_text.dart';
+import '../widgets/transaction_tile.dart';
+import 'add_transaction_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -12,8 +17,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    // Real numbers come from the database in milestone 2.
-    const balance = 0.0, income = 0.0, spending = 0.0;
+    final repo = AppScope.of(context).repo;
+    final now = DateTime.now();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
@@ -27,19 +32,38 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Text(l.balance, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
-                Text(
-                  formatMoney(balance),
-                  style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
+                StreamBuilder<int>(
+                  stream: repo.watchBalanceCents(),
+                  builder: (context, snap) {
+                    final cents = snap.data ?? 0;
+                    return Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        formatCents(cents),
+                        key: const Key('balanceText'),
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: cents < 0 ? AppColors.expense : null,
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                const SizedBox(height: 4),
-                Text(l.thisMonth, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(child: _Stat(label: l.income, amount: income, color: AppColors.income, icon: Icons.arrow_downward)),
-                    const SizedBox(width: 12),
-                    Expanded(child: _Stat(label: l.spending, amount: spending, color: AppColors.expense, icon: Icons.arrow_upward)),
-                  ],
+                Text(l.thisMonth, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 8),
+                StreamBuilder<MonthSummary>(
+                  stream: repo.watchMonthSummary(now),
+                  builder: (context, snap) {
+                    final s = snap.data ?? const MonthSummary(incomeCents: 0, expenseCents: 0);
+                    return Row(
+                      children: [
+                        Expanded(child: _Stat(label: l.income, cents: s.incomeCents, color: AppColors.income, icon: Icons.arrow_downward)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _Stat(label: l.spending, cents: s.expenseCents, color: AppColors.expense, icon: Icons.arrow_upward)),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -48,17 +72,35 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 24),
         Text(l.recentTransactions, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        EmptyState(icon: Icons.receipt_long, text: l.noTransactions),
+        StreamBuilder<List<Transaction>>(
+          stream: repo.watchRecent(),
+          builder: (context, snap) {
+            final items = snap.data ?? const [];
+            if (items.isEmpty) return EmptyState(icon: Icons.receipt_long, text: l.noTransactions);
+            return Card(
+              child: Column(
+                children: [
+                  for (final t in items)
+                    TransactionTile(
+                      transaction: t,
+                      showDate: true,
+                      onTap: () => showAddTransactionSheet(context, existing: t),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ],
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.amount, required this.color, required this.icon});
+  const _Stat({required this.label, required this.cents, required this.color, required this.icon});
 
   final String label;
-  final double amount;
+  final int cents;
   final Color color;
   final IconData icon;
 
@@ -79,7 +121,10 @@ class _Stat extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, style: Theme.of(context).textTheme.bodySmall),
-                Text(formatMoney(amount), style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(formatCents(cents), style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+                ),
               ],
             ),
           ),
