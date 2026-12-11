@@ -1,0 +1,32 @@
+# Money App
+
+A light, easy app to track spending and income. Arabic and English. Android first, then desktop (Windows, Mac) from the same code.
+
+Built with [Flutter](https://flutter.dev). Cloud sync with [Supabase](https://supabase.com) comes in milestone 5.
+
+## Run it
+
+1. Install Flutter: https://docs.flutter.dev/get-started/install
+2. Connect your Android phone with USB (turn on Developer options and USB debugging), or start an emulator.
+3. In this folder run:
+
+```
+flutter pub get
+flutter run
+```
+
+## Tests
+
+```
+flutter test
+```
+
+## Milestones
+
+1. Setup and design (this version: app frame, theme, Arabic/English, screen layouts)
+2. Core tracking, saved on the phone
+3. Budgets and repeating items
+4. Reports, dark theme polish, CSV export
+5. Login and cloud sync
+6. Polish and test
+7. Desktop and Google Play
