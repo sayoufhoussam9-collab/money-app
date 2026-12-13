@@ -1,22 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
-import 'data/transaction_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_shell.dart';
 import 'settings_controller.dart';
 import 'theme.dart';
 
 class MoneyApp extends StatelessWidget {
-  const MoneyApp({super.key, required this.settings, required this.repo});
+  const MoneyApp({super.key, required this.settings, required this.data});
 
   final SettingsController settings;
-  final TransactionRepository repo;
+  final AppData data;
 
   @override
   Widget build(BuildContext context) {
     return AppScope(
-      repo: repo,
+      data: data,
       settings: settings,
       child: ListenableBuilder(
       listenable: settings,

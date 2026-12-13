@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../settings_controller.dart';
+import 'recurring_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.settings});
@@ -53,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             const Divider(),
             ListTile(leading: const Icon(Icons.category_outlined), title: Text(l.categories), onTap: soon),
-            ListTile(leading: const Icon(Icons.repeat), title: Text(l.repeatingItems), onTap: soon),
+            ListTile(leading: const Icon(Icons.repeat), title: Text(l.repeatingItems), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RecurringScreen()))),
             ListTile(leading: const Icon(Icons.file_download_outlined), title: Text(l.exportCsv), onTap: soon),
           ],
         ),

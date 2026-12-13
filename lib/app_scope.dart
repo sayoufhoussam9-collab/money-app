@@ -1,14 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/budget_repository.dart';
+import 'data/database.dart';
+import 'data/recurring_repository.dart';
 import 'data/transaction_repository.dart';
 import 'settings_controller.dart';
 
+/// All data access in one place.
+class AppData {
+  AppData(this.db)
+      : transactions = TransactionRepository(db),
+        budgets = BudgetRepository(db),
+        recurring = RecurringRepository(db);
+
+  final AppDatabase db;
+  final TransactionRepository transactions;
+  final BudgetRepository budgets;
+  final RecurringRepository recurring;
+}
+
 /// Gives every screen access to the data and the settings.
 class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.repo, required this.settings, required super.child});
+  const AppScope({super.key, required this.data, required this.settings, required super.child});
 
-  final TransactionRepository repo;
+  final AppData data;
   final SettingsController settings;
+
+  TransactionRepository get repo => data.transactions;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
@@ -17,5 +35,5 @@ class AppScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(AppScope oldWidget) => repo != oldWidget.repo || settings != oldWidget.settings;
+  bool updateShouldNotify(AppScope oldWidget) => data != oldWidget.data || settings != oldWidget.settings;
 }

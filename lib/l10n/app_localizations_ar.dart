@@ -185,4 +185,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saved => 'تم الحفظ';
+
+  @override
+  String get setLimit => 'حدّد السقف الشهري';
+
+  @override
+  String get removeLimit => 'إزالة السقف';
+
+  @override
+  String get noLimit => 'بدون سقف';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent من $limit';
+  }
+
+  @override
+  String leftAmount(String amount) {
+    return 'متبقٍ $amount';
+  }
+
+  @override
+  String overAmount(String amount) {
+    return 'تجاوز $amount';
+  }
+
+  @override
+  String get budgetWarnings => 'تنبيهات الميزانية';
+
+  @override
+  String get budgetNearLimit => 'قريب من السقف';
+
+  @override
+  String get budgetOverLimit => 'تجاوز السقف';
+
+  @override
+  String get budgetsHint => 'اضغط على فئة لتحديد سقف شهري. يصلك تنبيه عند 80%.';
+
+  @override
+  String get limitAmount => 'السقف الشهري (\$)';
+
+  @override
+  String get repeatingEmpty =>
+      'لا توجد عمليات متكررة. اختر أسبوعي أو شهري عند إضافة عملية.';
+
+  @override
+  String nextOn(String date) {
+    return 'التالي: $date';
+  }
+
+  @override
+  String get stopRepeating => 'إيقاف التكرار';
+
+  @override
+  String get stopRepeatingConfirm =>
+      'إيقاف هذه العملية المتكررة؟ العمليات السابقة تبقى.';
+
+  @override
+  String get everyWeek => 'كل أسبوع';
+
+  @override
+  String get everyMonth => 'كل شهر';
 }
