@@ -24,8 +24,8 @@ flutter test
 ## Milestones
 
 1. Setup and design (done)
-2. Core tracking, saved on the phone (database: Drift; after changing lib/data/database.dart run `dart run build_runner build`)
-3. Budgets and repeating items
+2. Core tracking, saved on the phone, done (database: Drift; after changing lib/data/database.dart run `dart run build_runner build`)
+3. Budgets and repeating items (done)
 4. Reports, dark theme polish, CSV export
 5. Login and cloud sync
 6. Polish and test

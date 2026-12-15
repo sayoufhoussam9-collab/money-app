@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
+import '../data/budget_repository.dart';
 import '../data/database.dart';
+import '../models/category.dart';
+import '../widgets/budget_bar.dart';
 import '../data/transaction_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -69,6 +72,17 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
+        StreamBuilder<List<BudgetStatus>>(
+          stream: AppScope.of(context).data.budgets.watchWarnings(now),
+          builder: (context, snap) {
+            final warnings = snap.data ?? const <BudgetStatus>[];
+            if (warnings.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: _BudgetWarnings(warnings: warnings),
+            );
+          },
+        ),
         const SizedBox(height: 24),
         Text(l.recentTransactions, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -129,6 +143,52 @@ class _Stat extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _BudgetWarnings extends StatelessWidget {
+  const _BudgetWarnings({required this.warnings});
+
+  final List<BudgetStatus> warnings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('budgetWarnings'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+                const SizedBox(width: 8),
+                Text(l.budgetWarnings, style: theme.textTheme.titleMedium),
+              ],
+            ),
+            for (final w in warnings) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: Text(categoryById(w.categoryId).label(l))),
+                  Text(
+                    w.level == BudgetLevel.over ? l.budgetOverLimit : l.budgetNearLimit,
+                    style: TextStyle(color: budgetColor(w.level), fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              BudgetBar(status: w),
+              const SizedBox(height: 4),
+              Text(l.spentOfLimit(formatCents(w.spentCents), formatCents(w.limitCents!)), style: theme.textTheme.bodySmall),
+            ],
+          ],
+        ),
       ),
     );
   }

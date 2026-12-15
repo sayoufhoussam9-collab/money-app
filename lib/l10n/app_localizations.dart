@@ -448,6 +448,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get saved;
+
+  /// No description provided for @setLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set monthly limit'**
+  String get setLimit;
+
+  /// No description provided for @removeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove limit'**
+  String get removeLimit;
+
+  /// No description provided for @noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get noLimit;
+
+  /// No description provided for @spentOfLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {limit}'**
+  String spentOfLimit(String spent, String limit);
+
+  /// No description provided for @leftAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String leftAmount(String amount);
+
+  /// No description provided for @overAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String overAmount(String amount);
+
+  /// No description provided for @budgetWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget warnings'**
+  String get budgetWarnings;
+
+  /// No description provided for @budgetNearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to the limit'**
+  String get budgetNearLimit;
+
+  /// No description provided for @budgetOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the limit'**
+  String get budgetOverLimit;
+
+  /// No description provided for @budgetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a category to set a monthly limit. You get a warning at 80%.'**
+  String get budgetsHint;
+
+  /// No description provided for @limitAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit (\$)'**
+  String get limitAmount;
+
+  /// No description provided for @repeatingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeating items. Choose Weekly or Monthly when you add a transaction.'**
+  String get repeatingEmpty;
+
+  /// No description provided for @nextOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {date}'**
+  String nextOn(String date);
+
+  /// No description provided for @stopRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop repeating'**
+  String get stopRepeating;
+
+  /// No description provided for @stopRepeatingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this repeating item? Past transactions stay.'**
+  String get stopRepeatingConfirm;
+
+  /// No description provided for @everyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get everyWeek;
+
+  /// No description provided for @everyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get everyMonth;
 }
 
 class _AppLocalizationsDelegate

@@ -188,4 +188,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saved => 'Saved';
+
+  @override
+  String get setLimit => 'Set monthly limit';
+
+  @override
+  String get removeLimit => 'Remove limit';
+
+  @override
+  String get noLimit => 'No limit';
+
+  @override
+  String spentOfLimit(String spent, String limit) {
+    return '$spent of $limit';
+  }
+
+  @override
+  String leftAmount(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String overAmount(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String get budgetWarnings => 'Budget warnings';
+
+  @override
+  String get budgetNearLimit => 'Close to the limit';
+
+  @override
+  String get budgetOverLimit => 'Over the limit';
+
+  @override
+  String get budgetsHint =>
+      'Tap a category to set a monthly limit. You get a warning at 80%.';
+
+  @override
+  String get limitAmount => 'Monthly limit (\$)';
+
+  @override
+  String get repeatingEmpty =>
+      'No repeating items. Choose Weekly or Monthly when you add a transaction.';
+
+  @override
+  String nextOn(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String get stopRepeating => 'Stop repeating';
+
+  @override
+  String get stopRepeatingConfirm =>
+      'Stop this repeating item? Past transactions stay.';
+
+  @override
+  String get everyWeek => 'Every week';
+
+  @override
+  String get everyMonth => 'Every month';
 }

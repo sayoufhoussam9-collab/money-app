@@ -58,5 +58,22 @@
   "editTransaction": "تعديل العملية",
   "deleteConfirm": "حذف هذه العملية؟",
   "cancel": "إلغاء",
-  "saved": "تم الحفظ"
+  "saved": "تم الحفظ",
+  "setLimit": "حدّد السقف الشهري",
+  "removeLimit": "إزالة السقف",
+  "noLimit": "بدون سقف",
+  "spentOfLimit": "{spent} من {limit}",
+  "leftAmount": "متبقٍ {amount}",
+  "overAmount": "تجاوز {amount}",
+  "budgetWarnings": "تنبيهات الميزانية",
+  "budgetNearLimit": "قريب من السقف",
+  "budgetOverLimit": "تجاوز السقف",
+  "budgetsHint": "اضغط على فئة لتحديد سقف شهري. يصلك تنبيه عند 80%.",
+  "limitAmount": "السقف الشهري ($)",
+  "repeatingEmpty": "لا توجد عمليات متكررة. اختر أسبوعي أو شهري عند إضافة عملية.",
+  "nextOn": "التالي: {date}",
+  "stopRepeating": "إيقاف التكرار",
+  "stopRepeatingConfirm": "إيقاف هذه العملية المتكررة؟ العمليات السابقة تبقى.",
+  "everyWeek": "كل أسبوع",
+  "everyMonth": "كل شهر"
 }

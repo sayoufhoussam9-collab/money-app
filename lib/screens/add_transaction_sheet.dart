@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../data/database.dart';
+import '../data/recurring_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../models/category.dart';
 import '../theme.dart';
@@ -37,6 +38,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   late DateTime _date;
   late final TextEditingController _note;
   bool _saving = false;
+  RepeatFrequency? _repeat; // null = does not repeat
 
   bool get _isEdit => widget.existing != null;
 
@@ -90,10 +92,21 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
-    final repo = AppScope.of(context).repo;
+    final data = AppScope.of(context).data;
+    final repo = data.transactions;
     final cents = parseCents(_amount);
     final e = widget.existing;
-    if (e == null) {
+    if (e == null && _repeat != null) {
+      // Saves the rule; the app adds the transaction on each due date (today's right away).
+      await data.recurring.addRule(
+        type: _type,
+        amountCents: cents,
+        categoryId: _categoryId!,
+        note: _note.text,
+        frequency: _repeat!,
+        start: _date,
+      );
+    } else if (e == null) {
       await repo.add(type: _type, amountCents: cents, categoryId: _categoryId!, note: _note.text, date: _date);
     } else {
       await repo.update(e.copyWith(
@@ -216,6 +229,27 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 ),
               ],
             ),
+            if (!_isEdit) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.repeat, size: 20),
+                  const SizedBox(width: 8),
+                  Text(l.repeat),
+                  const Spacer(),
+                  DropdownButton<RepeatFrequency?>(
+                    key: const Key('repeatDropdown'),
+                    value: _repeat,
+                    onChanged: (v) => setState(() => _repeat = v),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(l.repeatNever)),
+                      DropdownMenuItem(value: RepeatFrequency.weekly, child: Text(l.repeatWeekly)),
+                      DropdownMenuItem(value: RepeatFrequency.monthly, child: Text(l.repeatMonthly)),
+                    ],
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             _NumberPad(onKey: _press),
             const SizedBox(height: 12),

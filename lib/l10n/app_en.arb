@@ -58,5 +58,53 @@
   "editTransaction": "Edit transaction",
   "deleteConfirm": "Delete this transaction?",
   "cancel": "Cancel",
-  "saved": "Saved"
+  "saved": "Saved",
+  "setLimit": "Set monthly limit",
+  "removeLimit": "Remove limit",
+  "noLimit": "No limit",
+  "spentOfLimit": "{spent} of {limit}",
+  "leftAmount": "{amount} left",
+  "overAmount": "{amount} over",
+  "budgetWarnings": "Budget warnings",
+  "budgetNearLimit": "Close to the limit",
+  "budgetOverLimit": "Over the limit",
+  "budgetsHint": "Tap a category to set a monthly limit. You get a warning at 80%.",
+  "limitAmount": "Monthly limit ($)",
+  "repeatingEmpty": "No repeating items. Choose Weekly or Monthly when you add a transaction.",
+  "nextOn": "Next: {date}",
+  "stopRepeating": "Stop repeating",
+  "stopRepeatingConfirm": "Stop this repeating item? Past transactions stay.",
+  "everyWeek": "Every week",
+  "everyMonth": "Every month",
+  "@spentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "@leftAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@overAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@nextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
