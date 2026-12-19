@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money_app/app.dart';
 import 'package:money_app/app_scope.dart';
 import 'package:money_app/data/budget_repository.dart';
+import 'package:money_app/data/csv_export.dart';
+import 'package:money_app/l10n/app_localizations_ar.dart';
+import 'package:money_app/l10n/app_localizations_en.dart';
 import 'package:money_app/data/recurring_repository.dart';
 import 'package:money_app/data/database.dart';
 import 'package:money_app/data/transaction_repository.dart';
@@ -263,5 +266,84 @@ void main() {
     final tx = (await tester.runAsync(() => data.transactions.watchRecent().first))!;
     expect(tx.single.categoryId, 'salary');
     expect(find.text(r'$900.00'), findsWidgets);
+  });
+
+  test('CSV export: header, signed amounts, quotes, Arabic', () {
+    final items = [
+      Transaction(id: 1, type: 0, amountCents: 1250, categoryId: 'food', note: 'Lunch, with "Ali"', date: DateTime(2026, 12, 1), createdAt: DateTime(2026, 12, 1)),
+      Transaction(id: 2, type: 1, amountCents: 100000, categoryId: 'salary', date: DateTime(2026, 12, 2), createdAt: DateTime(2026, 12, 2)),
+    ];
+    final csv = buildCsv(items, AppLocalizationsEn());
+    final lines = csv.substring(1).trim().split('\r\n');
+    expect(csv.startsWith('\uFEFF'), isTrue);
+    expect(lines[0], 'Date,Expense / Income,Category,Amount (USD),Note (optional)');
+    expect(lines[1], '2026-12-01,Expense,Food,-12.50,"Lunch, with ""Ali"""');
+    expect(lines[2], '2026-12-02,Income,Salary,1000.00,');
+    expect(buildCsv(items, AppLocalizationsAr()), contains('طعام'));
+  });
+
+  test('report numbers: by category and per month', () async {
+    final data = _data();
+    addTearDown(data.db.close);
+    final now = DateTime(2026, 12, 15);
+    await data.transactions.add(type: TransactionType.expense, amountCents: 3000, categoryId: 'food', date: now);
+    await data.transactions.add(type: TransactionType.expense, amountCents: 1000, categoryId: 'food', date: now);
+    await data.transactions.add(type: TransactionType.expense, amountCents: 5000, categoryId: 'rent', date: now);
+    await data.transactions.add(type: TransactionType.income, amountCents: 90000, categoryId: 'salary', date: DateTime(2026, 10, 1));
+
+    final month = await data.transactions.watchMonth(now).first;
+    final byCat = TransactionRepository.spendingByCategory(month);
+    expect(byCat.map((c) => '${c.categoryId}:${c.cents}').toList(), ['rent:5000', 'food:4000']);
+
+    final months = await data.transactions.watchMonthlyTotals(now).first;
+    expect(months.length, 6);
+    expect(months.first.month, DateTime(2026, 7));
+    expect(months.last.expenseCents, 9000);
+    expect(months[3].incomeCents, 90000); // October
+  });
+
+  testWidgets('reports tab shows the donut total', (tester) async {
+    final data = _data();
+    await tester.runAsync(() async {
+      await data.transactions.add(type: TransactionType.expense, amountCents: 2500, categoryId: 'food', date: DateTime.now());
+      await data.transactions.add(type: TransactionType.expense, amountCents: 7500, categoryId: 'rent', date: DateTime.now());
+    });
+    await _pumpApp(tester, data: data);
+    await tester.tap(find.byIcon(Icons.bar_chart_outlined));
+    await _settleDb(tester);
+    expect(find.byKey(const Key('donutTotal')), findsOneWidget);
+    expect(find.text(r'$100.00'), findsOneWidget);
+    expect(find.text('75%'), findsOneWidget);
+  });
+
+  testWidgets('every tab draws without errors in Arabic dark mode', (tester) async {
+    final data = _data();
+    await tester.runAsync(() async {
+      await data.transactions.add(type: TransactionType.expense, amountCents: 2500, categoryId: 'food', note: 'غداء', date: DateTime.now());
+      await data.budgets.setLimit('food', 2800);
+    });
+    SharedPreferences.setMockInitialValues({'locale': 'ar', 'themeMode': 'dark'});
+    final settings = SettingsController();
+    await settings.load();
+    tester.view.physicalSize = const Size(1080, 2340); // small phone, 360 wide
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(() => data.db.close());
+    });
+    await tester.pumpWidget(MoneyApp(settings: settings, data: data));
+    await _settleDb(tester);
+    expect(tester.takeException(), isNull, reason: 'home');
+    for (final icon in [Icons.list_alt_outlined, Icons.pie_chart_outline, Icons.bar_chart_outlined, Icons.home_outlined]) {
+      await tester.tap(find.byIcon(icon));
+      await _settleDb(tester);
+      expect(tester.takeException(), isNull, reason: 'tab $icon');
+    }
+    expect(find.text('غداء · اليوم'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

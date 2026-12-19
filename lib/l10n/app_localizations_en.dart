@@ -250,4 +250,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get everyMonth => 'Every month';
+
+  @override
+  String get spendingByCategory => 'Spending by category';
+
+  @override
+  String get lastSixMonths => 'Income and spending, last 6 months';
+
+  @override
+  String get exportEmpty => 'Nothing to export yet.';
+
+  @override
+  String get exportFailed => 'Could not export the file.';
+
+  @override
+  String get noSpendingThisMonth => 'No spending this month.';
 }

@@ -26,7 +26,7 @@ flutter test
 1. Setup and design (done)
 2. Core tracking, saved on the phone, done (database: Drift; after changing lib/data/database.dart run `dart run build_runner build`)
 3. Budgets and repeating items (done)
-4. Reports, dark theme polish, CSV export
+4. Reports, dark theme polish, CSV export (done)
 5. Login and cloud sync
 6. Polish and test
 7. Desktop and Google Play
