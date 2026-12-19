@@ -44,7 +44,7 @@ class BudgetRepository {
     return db
         .customSelect(
           'SELECT category_id, SUM(amount_cents) AS spent FROM transactions '
-          'WHERE type = ? AND date >= ? AND date < ? GROUP BY category_id',
+          'WHERE deleted = 0 AND type = ? AND date >= ? AND date < ? GROUP BY category_id',
           variables: [
             Variable.withInt(TransactionType.expense.index),
             Variable.withDateTime(from),
@@ -55,7 +55,9 @@ class BudgetRepository {
         .watch()
         .asyncMap((rows) async {
       final spent = {for (final r in rows) r.read<String>('category_id'): r.read<int>('spent')};
-      final limits = {for (final b in await db.select(db.budgets).get()) b.categoryId: b.limitCents};
+      final limits = {
+        for (final b in await (db.select(db.budgets)..where((b) => b.deleted.equals(false))).get()) b.categoryId: b.limitCents,
+      };
       final list = [
         for (final c in defaultCategories.where((c) => c.type == TransactionType.expense))
           BudgetStatus(categoryId: c.id, spentCents: spent[c.id] ?? 0, limitCents: limits[c.id]),
@@ -73,10 +75,16 @@ class BudgetRepository {
         return w;
       });
 
-  Future<void> setLimit(String categoryId, int limitCents) => db
-      .into(db.budgets)
-      .insertOnConflictUpdate(BudgetsCompanion.insert(categoryId: categoryId, limitCents: limitCents));
+  Future<void> setLimit(String categoryId, int limitCents) => db.into(db.budgets).insertOnConflictUpdate(
+        BudgetsCompanion.insert(
+          categoryId: categoryId,
+          limitCents: limitCents,
+          deleted: const Value(false),
+          updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
 
-  Future<void> removeLimit(String categoryId) =>
-      (db.delete(db.budgets)..where((b) => b.categoryId.equals(categoryId))).go();
+  /// Marks the limit removed (kept so the removal syncs).
+  Future<void> removeLimit(String categoryId) => (db.update(db.budgets)..where((b) => b.categoryId.equals(categoryId)))
+      .write(BudgetsCompanion(deleted: const Value(true), updatedAt: Value(DateTime.now().millisecondsSinceEpoch)));
 }

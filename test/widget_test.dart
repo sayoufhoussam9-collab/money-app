@@ -270,8 +270,8 @@ void main() {
 
   test('CSV export: header, signed amounts, quotes, Arabic', () {
     final items = [
-      Transaction(id: 1, type: 0, amountCents: 1250, categoryId: 'food', note: 'Lunch, with "Ali"', date: DateTime(2026, 12, 1), createdAt: DateTime(2026, 12, 1)),
-      Transaction(id: 2, type: 1, amountCents: 100000, categoryId: 'salary', date: DateTime(2026, 12, 2), createdAt: DateTime(2026, 12, 2)),
+      Transaction(id: 1, uid: 'a', updatedAt: 0, deleted: false, type: 0, amountCents: 1250, categoryId: 'food', note: 'Lunch, with "Ali"', date: DateTime(2026, 12, 1), createdAt: DateTime(2026, 12, 1)),
+      Transaction(id: 2, uid: 'b', updatedAt: 0, deleted: false, type: 1, amountCents: 100000, categoryId: 'salary', date: DateTime(2026, 12, 2), createdAt: DateTime(2026, 12, 2)),
     ];
     final csv = buildCsv(items, AppLocalizationsEn());
     final lines = csv.substring(1).trim().split('\r\n');

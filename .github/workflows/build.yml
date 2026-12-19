@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# Only the newest commit of a branch builds; an older build still running is stopped,
+# so it cannot replace the test APK with an older version.
+concurrency:
+  group: build-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,7 +32,9 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --release --target-platform android-arm64
+      # Supabase project URL and publishable key (client values, safe in the app; data is
+      # protected by Row Level Security). Never put the secret key or DB password here.
+      - run: flutter build apk --release --target-platform android-arm64 --dart-define-from-file=config/supabase.json
       - uses: actions/upload-artifact@v4
         with:
           name: money-app-apk

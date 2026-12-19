@@ -580,6 +580,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No spending this month.'**
   String get noSpendingThisMonth;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and sync'**
+  String get account;
+
+  /// No description provided for @accountSubtitleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to keep your data safe in the cloud and use it on other devices'**
+  String get accountSubtitleOff;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (6 or more characters)'**
+  String get password;
+
+  /// No description provided for @logIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get logIn;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get haveAccount;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m new, create an account'**
+  String get noAccount;
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get syncing;
+
+  /// No description provided for @syncedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced: {time}'**
+  String syncedAt(String time);
+
+  /// No description provided for @syncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. Check your internet and try again.'**
+  String get syncError;
+
+  /// No description provided for @notSyncedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get notSyncedYet;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get loginFailed;
+
+  /// No description provided for @confirmEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email and open the link, then log in.'**
+  String get confirmEmail;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {message}'**
+  String errorGeneric(String message);
+
+  /// No description provided for @loggedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in as {email}'**
+  String loggedInAs(String email);
+
+  /// No description provided for @logOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on this phone. It stops syncing until you log in again.'**
+  String get logOutNote;
 }
 
 class _AppLocalizationsDelegate

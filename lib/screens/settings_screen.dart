@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../data/csv_export.dart';
 import '../l10n/app_localizations.dart';
 import '../settings_controller.dart';
+import 'account_screen.dart';
 import 'recurring_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -55,6 +56,17 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const Divider(),
+            if (AppScope.of(context).data.account case final account?)
+              ListenableBuilder(
+                listenable: account,
+                builder: (context, _) => ListTile(
+                  key: const Key('accountTile'),
+                  leading: Icon(account.loggedIn ? Icons.cloud_done_outlined : Icons.cloud_outlined),
+                  title: Text(l.account),
+                  subtitle: Text(account.loggedIn ? (account.user?.email ?? '') : l.accountSubtitleOff),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AccountScreen(account: account))),
+                ),
+              ),
             ListTile(leading: const Icon(Icons.category_outlined), title: Text(l.categories), onTap: soon),
             ListTile(leading: const Icon(Icons.repeat), title: Text(l.repeatingItems), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RecurringScreen()))),
             ListTile(leading: const Icon(Icons.file_download_outlined), title: Text(l.exportCsv), onTap: () => _export(context)),

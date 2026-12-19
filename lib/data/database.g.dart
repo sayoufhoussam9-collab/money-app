@@ -9,6 +9,33 @@ class $TransactionsTable extends Transactions
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $TransactionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -21,6 +48,16 @@ class $TransactionsTable extends Transactions
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'PRIMARY KEY AUTOINCREMENT',
     ),
+  );
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newUid,
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -85,7 +122,10 @@ class $TransactionsTable extends Transactions
   );
   @override
   List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deleted,
     id,
+    uid,
     type,
     amountCents,
     categoryId,
@@ -105,8 +145,26 @@ class $TransactionsTable extends Transactions
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
     }
     if (data.containsKey('type')) {
       context.handle(
@@ -164,9 +222,21 @@ class $TransactionsTable extends Transactions
   Transaction map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Transaction(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
+      )!,
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
       )!,
       type: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -202,7 +272,12 @@ class $TransactionsTable extends Transactions
 }
 
 class Transaction extends DataClass implements Insertable<Transaction> {
+  final int updatedAt;
+  final bool deleted;
   final int id;
+
+  /// Id shared by all devices (local [id] is only for this phone).
+  final String uid;
   final int type;
 
   /// Amount in cents, always positive. $12.50 is stored as 1250.
@@ -212,7 +287,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final DateTime date;
   final DateTime createdAt;
   const Transaction({
+    required this.updatedAt,
+    required this.deleted,
     required this.id,
+    required this.uid,
     required this.type,
     required this.amountCents,
     required this.categoryId,
@@ -223,7 +301,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
     map['id'] = Variable<int>(id);
+    map['uid'] = Variable<String>(uid);
     map['type'] = Variable<int>(type);
     map['amount_cents'] = Variable<int>(amountCents);
     map['category_id'] = Variable<String>(categoryId);
@@ -237,7 +318,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
 
   TransactionsCompanion toCompanion(bool nullToAbsent) {
     return TransactionsCompanion(
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
       id: Value(id),
+      uid: Value(uid),
       type: Value(type),
       amountCents: Value(amountCents),
       categoryId: Value(categoryId),
@@ -253,7 +337,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Transaction(
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
       id: serializer.fromJson<int>(json['id']),
+      uid: serializer.fromJson<String>(json['uid']),
       type: serializer.fromJson<int>(json['type']),
       amountCents: serializer.fromJson<int>(json['amountCents']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
@@ -266,7 +353,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
       'id': serializer.toJson<int>(id),
+      'uid': serializer.toJson<String>(uid),
       'type': serializer.toJson<int>(type),
       'amountCents': serializer.toJson<int>(amountCents),
       'categoryId': serializer.toJson<String>(categoryId),
@@ -277,7 +367,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   }
 
   Transaction copyWith({
+    int? updatedAt,
+    bool? deleted,
     int? id,
+    String? uid,
     int? type,
     int? amountCents,
     String? categoryId,
@@ -285,7 +378,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     DateTime? date,
     DateTime? createdAt,
   }) => Transaction(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
     id: id ?? this.id,
+    uid: uid ?? this.uid,
     type: type ?? this.type,
     amountCents: amountCents ?? this.amountCents,
     categoryId: categoryId ?? this.categoryId,
@@ -295,7 +391,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   );
   Transaction copyWithCompanion(TransactionsCompanion data) {
     return Transaction(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
       id: data.id.present ? data.id.value : this.id,
+      uid: data.uid.present ? data.uid.value : this.uid,
       type: data.type.present ? data.type.value : this.type,
       amountCents: data.amountCents.present
           ? data.amountCents.value
@@ -312,7 +411,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   @override
   String toString() {
     return (StringBuffer('Transaction(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
           ..write('id: $id, ')
+          ..write('uid: $uid, ')
           ..write('type: $type, ')
           ..write('amountCents: $amountCents, ')
           ..write('categoryId: $categoryId, ')
@@ -324,13 +426,26 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, type, amountCents, categoryId, note, date, createdAt);
+  int get hashCode => Object.hash(
+    updatedAt,
+    deleted,
+    id,
+    uid,
+    type,
+    amountCents,
+    categoryId,
+    note,
+    date,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Transaction &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
           other.id == this.id &&
+          other.uid == this.uid &&
           other.type == this.type &&
           other.amountCents == this.amountCents &&
           other.categoryId == this.categoryId &&
@@ -340,7 +455,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
 }
 
 class TransactionsCompanion extends UpdateCompanion<Transaction> {
+  final Value<int> updatedAt;
+  final Value<bool> deleted;
   final Value<int> id;
+  final Value<String> uid;
   final Value<int> type;
   final Value<int> amountCents;
   final Value<String> categoryId;
@@ -348,7 +466,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<DateTime> date;
   final Value<DateTime> createdAt;
   const TransactionsCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.id = const Value.absent(),
+    this.uid = const Value.absent(),
     this.type = const Value.absent(),
     this.amountCents = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -357,7 +478,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.createdAt = const Value.absent(),
   });
   TransactionsCompanion.insert({
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.id = const Value.absent(),
+    this.uid = const Value.absent(),
     required int type,
     required int amountCents,
     required String categoryId,
@@ -369,7 +493,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
        categoryId = Value(categoryId),
        date = Value(date);
   static Insertable<Transaction> custom({
+    Expression<int>? updatedAt,
+    Expression<bool>? deleted,
     Expression<int>? id,
+    Expression<String>? uid,
     Expression<int>? type,
     Expression<int>? amountCents,
     Expression<String>? categoryId,
@@ -378,7 +505,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
       if (id != null) 'id': id,
+      if (uid != null) 'uid': uid,
       if (type != null) 'type': type,
       if (amountCents != null) 'amount_cents': amountCents,
       if (categoryId != null) 'category_id': categoryId,
@@ -389,7 +519,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   }
 
   TransactionsCompanion copyWith({
+    Value<int>? updatedAt,
+    Value<bool>? deleted,
     Value<int>? id,
+    Value<String>? uid,
     Value<int>? type,
     Value<int>? amountCents,
     Value<String>? categoryId,
@@ -398,7 +531,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<DateTime>? createdAt,
   }) {
     return TransactionsCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
       id: id ?? this.id,
+      uid: uid ?? this.uid,
       type: type ?? this.type,
       amountCents: amountCents ?? this.amountCents,
       categoryId: categoryId ?? this.categoryId,
@@ -411,8 +547,17 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
     }
     if (type.present) {
       map['type'] = Variable<int>(type.value);
@@ -438,7 +583,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   @override
   String toString() {
     return (StringBuffer('TransactionsCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
           ..write('id: $id, ')
+          ..write('uid: $uid, ')
           ..write('type: $type, ')
           ..write('amountCents: $amountCents, ')
           ..write('categoryId: $categoryId, ')
@@ -455,6 +603,33 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $BudgetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta(
     'categoryId',
   );
@@ -478,7 +653,12 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [categoryId, limitCents];
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deleted,
+    categoryId,
+    limitCents,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -491,6 +671,18 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
     if (data.containsKey('category_id')) {
       context.handle(
         _categoryIdMeta,
@@ -516,6 +708,14 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   Budget map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Budget(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
@@ -534,12 +734,21 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
 }
 
 class Budget extends DataClass implements Insertable<Budget> {
+  final int updatedAt;
+  final bool deleted;
   final String categoryId;
   final int limitCents;
-  const Budget({required this.categoryId, required this.limitCents});
+  const Budget({
+    required this.updatedAt,
+    required this.deleted,
+    required this.categoryId,
+    required this.limitCents,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
     map['category_id'] = Variable<String>(categoryId);
     map['limit_cents'] = Variable<int>(limitCents);
     return map;
@@ -547,6 +756,8 @@ class Budget extends DataClass implements Insertable<Budget> {
 
   BudgetsCompanion toCompanion(bool nullToAbsent) {
     return BudgetsCompanion(
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
       categoryId: Value(categoryId),
       limitCents: Value(limitCents),
     );
@@ -558,6 +769,8 @@ class Budget extends DataClass implements Insertable<Budget> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Budget(
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
       limitCents: serializer.fromJson<int>(json['limitCents']),
     );
@@ -566,17 +779,28 @@ class Budget extends DataClass implements Insertable<Budget> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
       'categoryId': serializer.toJson<String>(categoryId),
       'limitCents': serializer.toJson<int>(limitCents),
     };
   }
 
-  Budget copyWith({String? categoryId, int? limitCents}) => Budget(
+  Budget copyWith({
+    int? updatedAt,
+    bool? deleted,
+    String? categoryId,
+    int? limitCents,
+  }) => Budget(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
     categoryId: categoryId ?? this.categoryId,
     limitCents: limitCents ?? this.limitCents,
   );
   Budget copyWithCompanion(BudgetsCompanion data) {
     return Budget(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
@@ -589,6 +813,8 @@ class Budget extends DataClass implements Insertable<Budget> {
   @override
   String toString() {
     return (StringBuffer('Budget(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
           ..write('categoryId: $categoryId, ')
           ..write('limitCents: $limitCents')
           ..write(')'))
@@ -596,36 +822,48 @@ class Budget extends DataClass implements Insertable<Budget> {
   }
 
   @override
-  int get hashCode => Object.hash(categoryId, limitCents);
+  int get hashCode => Object.hash(updatedAt, deleted, categoryId, limitCents);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Budget &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
           other.categoryId == this.categoryId &&
           other.limitCents == this.limitCents);
 }
 
 class BudgetsCompanion extends UpdateCompanion<Budget> {
+  final Value<int> updatedAt;
+  final Value<bool> deleted;
   final Value<String> categoryId;
   final Value<int> limitCents;
   final Value<int> rowid;
   const BudgetsCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.limitCents = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BudgetsCompanion.insert({
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
     required String categoryId,
     required int limitCents,
     this.rowid = const Value.absent(),
   }) : categoryId = Value(categoryId),
        limitCents = Value(limitCents);
   static Insertable<Budget> custom({
+    Expression<int>? updatedAt,
+    Expression<bool>? deleted,
     Expression<String>? categoryId,
     Expression<int>? limitCents,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
       if (categoryId != null) 'category_id': categoryId,
       if (limitCents != null) 'limit_cents': limitCents,
       if (rowid != null) 'rowid': rowid,
@@ -633,11 +871,15 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   }
 
   BudgetsCompanion copyWith({
+    Value<int>? updatedAt,
+    Value<bool>? deleted,
     Value<String>? categoryId,
     Value<int>? limitCents,
     Value<int>? rowid,
   }) {
     return BudgetsCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
       categoryId: categoryId ?? this.categoryId,
       limitCents: limitCents ?? this.limitCents,
       rowid: rowid ?? this.rowid,
@@ -647,6 +889,12 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
     }
@@ -662,6 +910,8 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   @override
   String toString() {
     return (StringBuffer('BudgetsCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
           ..write('categoryId: $categoryId, ')
           ..write('limitCents: $limitCents, ')
           ..write('rowid: $rowid')
@@ -676,6 +926,33 @@ class $RecurringRulesTable extends RecurringRules
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $RecurringRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -688,6 +965,16 @@ class $RecurringRulesTable extends RecurringRules
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'PRIMARY KEY AUTOINCREMENT',
     ),
+  );
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newUid,
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -764,7 +1051,10 @@ class $RecurringRulesTable extends RecurringRules
   );
   @override
   List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deleted,
     id,
+    uid,
     type,
     amountCents,
     categoryId,
@@ -785,8 +1075,26 @@ class $RecurringRulesTable extends RecurringRules
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
     }
     if (data.containsKey('type')) {
       context.handle(
@@ -854,9 +1162,21 @@ class $RecurringRulesTable extends RecurringRules
   RecurringRule map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RecurringRule(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
+      )!,
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
       )!,
       type: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -896,7 +1216,10 @@ class $RecurringRulesTable extends RecurringRules
 }
 
 class RecurringRule extends DataClass implements Insertable<RecurringRule> {
+  final int updatedAt;
+  final bool deleted;
   final int id;
+  final String uid;
   final int type;
   final int amountCents;
   final String categoryId;
@@ -910,7 +1233,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   /// The next date the app will add a transaction for this rule.
   final DateTime nextDate;
   const RecurringRule({
+    required this.updatedAt,
+    required this.deleted,
     required this.id,
+    required this.uid,
     required this.type,
     required this.amountCents,
     required this.categoryId,
@@ -922,7 +1248,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
     map['id'] = Variable<int>(id);
+    map['uid'] = Variable<String>(uid);
     map['type'] = Variable<int>(type);
     map['amount_cents'] = Variable<int>(amountCents);
     map['category_id'] = Variable<String>(categoryId);
@@ -937,7 +1266,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
 
   RecurringRulesCompanion toCompanion(bool nullToAbsent) {
     return RecurringRulesCompanion(
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
       id: Value(id),
+      uid: Value(uid),
       type: Value(type),
       amountCents: Value(amountCents),
       categoryId: Value(categoryId),
@@ -954,7 +1286,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RecurringRule(
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
       id: serializer.fromJson<int>(json['id']),
+      uid: serializer.fromJson<String>(json['uid']),
       type: serializer.fromJson<int>(json['type']),
       amountCents: serializer.fromJson<int>(json['amountCents']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
@@ -968,7 +1303,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
       'id': serializer.toJson<int>(id),
+      'uid': serializer.toJson<String>(uid),
       'type': serializer.toJson<int>(type),
       'amountCents': serializer.toJson<int>(amountCents),
       'categoryId': serializer.toJson<String>(categoryId),
@@ -980,7 +1318,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   }
 
   RecurringRule copyWith({
+    int? updatedAt,
+    bool? deleted,
     int? id,
+    String? uid,
     int? type,
     int? amountCents,
     String? categoryId,
@@ -989,7 +1330,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
     DateTime? startDate,
     DateTime? nextDate,
   }) => RecurringRule(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
     id: id ?? this.id,
+    uid: uid ?? this.uid,
     type: type ?? this.type,
     amountCents: amountCents ?? this.amountCents,
     categoryId: categoryId ?? this.categoryId,
@@ -1000,7 +1344,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   );
   RecurringRule copyWithCompanion(RecurringRulesCompanion data) {
     return RecurringRule(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
       id: data.id.present ? data.id.value : this.id,
+      uid: data.uid.present ? data.uid.value : this.uid,
       type: data.type.present ? data.type.value : this.type,
       amountCents: data.amountCents.present
           ? data.amountCents.value
@@ -1018,7 +1365,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   @override
   String toString() {
     return (StringBuffer('RecurringRule(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
           ..write('id: $id, ')
+          ..write('uid: $uid, ')
           ..write('type: $type, ')
           ..write('amountCents: $amountCents, ')
           ..write('categoryId: $categoryId, ')
@@ -1032,7 +1382,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
 
   @override
   int get hashCode => Object.hash(
+    updatedAt,
+    deleted,
     id,
+    uid,
     type,
     amountCents,
     categoryId,
@@ -1045,7 +1398,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is RecurringRule &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
           other.id == this.id &&
+          other.uid == this.uid &&
           other.type == this.type &&
           other.amountCents == this.amountCents &&
           other.categoryId == this.categoryId &&
@@ -1056,7 +1412,10 @@ class RecurringRule extends DataClass implements Insertable<RecurringRule> {
 }
 
 class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
+  final Value<int> updatedAt;
+  final Value<bool> deleted;
   final Value<int> id;
+  final Value<String> uid;
   final Value<int> type;
   final Value<int> amountCents;
   final Value<String> categoryId;
@@ -1065,7 +1424,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
   final Value<DateTime> startDate;
   final Value<DateTime> nextDate;
   const RecurringRulesCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.id = const Value.absent(),
+    this.uid = const Value.absent(),
     this.type = const Value.absent(),
     this.amountCents = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -1075,7 +1437,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     this.nextDate = const Value.absent(),
   });
   RecurringRulesCompanion.insert({
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.id = const Value.absent(),
+    this.uid = const Value.absent(),
     required int type,
     required int amountCents,
     required String categoryId,
@@ -1090,7 +1455,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
        startDate = Value(startDate),
        nextDate = Value(nextDate);
   static Insertable<RecurringRule> custom({
+    Expression<int>? updatedAt,
+    Expression<bool>? deleted,
     Expression<int>? id,
+    Expression<String>? uid,
     Expression<int>? type,
     Expression<int>? amountCents,
     Expression<String>? categoryId,
@@ -1100,7 +1468,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     Expression<DateTime>? nextDate,
   }) {
     return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
       if (id != null) 'id': id,
+      if (uid != null) 'uid': uid,
       if (type != null) 'type': type,
       if (amountCents != null) 'amount_cents': amountCents,
       if (categoryId != null) 'category_id': categoryId,
@@ -1112,7 +1483,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
   }
 
   RecurringRulesCompanion copyWith({
+    Value<int>? updatedAt,
+    Value<bool>? deleted,
     Value<int>? id,
+    Value<String>? uid,
     Value<int>? type,
     Value<int>? amountCents,
     Value<String>? categoryId,
@@ -1122,7 +1496,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
     Value<DateTime>? nextDate,
   }) {
     return RecurringRulesCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
       id: id ?? this.id,
+      uid: uid ?? this.uid,
       type: type ?? this.type,
       amountCents: amountCents ?? this.amountCents,
       categoryId: categoryId ?? this.categoryId,
@@ -1136,8 +1513,17 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
     }
     if (type.present) {
       map['type'] = Variable<int>(type.value);
@@ -1166,7 +1552,10 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRule> {
   @override
   String toString() {
     return (StringBuffer('RecurringRulesCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
           ..write('id: $id, ')
+          ..write('uid: $uid, ')
           ..write('type: $type, ')
           ..write('amountCents: $amountCents, ')
           ..write('categoryId: $categoryId, ')
@@ -1198,7 +1587,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
+      Value<int> updatedAt,
+      Value<bool> deleted,
       Value<int> id,
+      Value<String> uid,
       required int type,
       required int amountCents,
       required String categoryId,
@@ -1208,7 +1600,10 @@ typedef $$TransactionsTableCreateCompanionBuilder =
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
     TransactionsCompanion Function({
+      Value<int> updatedAt,
+      Value<bool> deleted,
       Value<int> id,
+      Value<String> uid,
       Value<int> type,
       Value<int> amountCents,
       Value<String> categoryId,
@@ -1226,8 +1621,23 @@ class $$TransactionsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1271,8 +1681,23 @@ class $$TransactionsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1316,8 +1741,17 @@ class $$TransactionsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
 
   GeneratedColumn<int> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
@@ -1373,7 +1807,10 @@ class $$TransactionsTableTableManager
               $$TransactionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> id = const Value.absent(),
+                Value<String> uid = const Value.absent(),
                 Value<int> type = const Value.absent(),
                 Value<int> amountCents = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
@@ -1381,7 +1818,10 @@ class $$TransactionsTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => TransactionsCompanion(
+                updatedAt: updatedAt,
+                deleted: deleted,
                 id: id,
+                uid: uid,
                 type: type,
                 amountCents: amountCents,
                 categoryId: categoryId,
@@ -1391,7 +1831,10 @@ class $$TransactionsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> id = const Value.absent(),
+                Value<String> uid = const Value.absent(),
                 required int type,
                 required int amountCents,
                 required String categoryId,
@@ -1399,7 +1842,10 @@ class $$TransactionsTableTableManager
                 required DateTime date,
                 Value<DateTime> createdAt = const Value.absent(),
               }) => TransactionsCompanion.insert(
+                updatedAt: updatedAt,
+                deleted: deleted,
                 id: id,
+                uid: uid,
                 type: type,
                 amountCents: amountCents,
                 categoryId: categoryId,
@@ -1442,11 +1888,15 @@ typedef $$TransactionsTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
+  Value<int> updatedAt,
+  Value<bool> deleted,
   required String categoryId,
   required int limitCents,
   Value<int> rowid,
 });
 typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
+  Value<int> updatedAt,
+  Value<bool> deleted,
   Value<String> categoryId,
   Value<int> limitCents,
   Value<int> rowid,
@@ -1461,6 +1911,16 @@ class $$BudgetsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => ColumnFilters(column),
@@ -1481,6 +1941,16 @@ class $$BudgetsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => ColumnOrderings(column),
@@ -1501,6 +1971,12 @@ class $$BudgetsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
   GeneratedColumn<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => column,
@@ -1540,20 +2016,28 @@ class $$BudgetsTableTableManager
               $$BudgetsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
                 Value<int> limitCents = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BudgetsCompanion(
+                updatedAt: updatedAt,
+                deleted: deleted,
                 categoryId: categoryId,
                 limitCents: limitCents,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 required String categoryId,
                 required int limitCents,
                 Value<int> rowid = const Value.absent(),
               }) => BudgetsCompanion.insert(
+                updatedAt: updatedAt,
+                deleted: deleted,
                 categoryId: categoryId,
                 limitCents: limitCents,
                 rowid: rowid,
@@ -1591,7 +2075,10 @@ typedef $$BudgetsTableProcessedTableManager =
     >;
 typedef $$RecurringRulesTableCreateCompanionBuilder =
     RecurringRulesCompanion Function({
+      Value<int> updatedAt,
+      Value<bool> deleted,
       Value<int> id,
+      Value<String> uid,
       required int type,
       required int amountCents,
       required String categoryId,
@@ -1602,7 +2089,10 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
     });
 typedef $$RecurringRulesTableUpdateCompanionBuilder =
     RecurringRulesCompanion Function({
+      Value<int> updatedAt,
+      Value<bool> deleted,
       Value<int> id,
+      Value<String> uid,
       Value<int> type,
       Value<int> amountCents,
       Value<String> categoryId,
@@ -1621,8 +2111,23 @@ class $$RecurringRulesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1671,8 +2176,23 @@ class $$RecurringRulesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1721,8 +2241,17 @@ class $$RecurringRulesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
 
   GeneratedColumn<int> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
@@ -1783,7 +2312,10 @@ class $$RecurringRulesTableTableManager
               $$RecurringRulesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> id = const Value.absent(),
+                Value<String> uid = const Value.absent(),
                 Value<int> type = const Value.absent(),
                 Value<int> amountCents = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
@@ -1792,7 +2324,10 @@ class $$RecurringRulesTableTableManager
                 Value<DateTime> startDate = const Value.absent(),
                 Value<DateTime> nextDate = const Value.absent(),
               }) => RecurringRulesCompanion(
+                updatedAt: updatedAt,
+                deleted: deleted,
                 id: id,
+                uid: uid,
                 type: type,
                 amountCents: amountCents,
                 categoryId: categoryId,
@@ -1803,7 +2338,10 @@ class $$RecurringRulesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> id = const Value.absent(),
+                Value<String> uid = const Value.absent(),
                 required int type,
                 required int amountCents,
                 required String categoryId,
@@ -1812,7 +2350,10 @@ class $$RecurringRulesTableTableManager
                 required DateTime startDate,
                 required DateTime nextDate,
               }) => RecurringRulesCompanion.insert(
+                updatedAt: updatedAt,
+                deleted: deleted,
                 id: id,
+                uid: uid,
                 type: type,
                 amountCents: amountCents,
                 categoryId: categoryId,

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/category.dart';
 import 'database.dart';
@@ -11,7 +12,10 @@ class RecurringRepository {
   final AppDatabase db;
 
   Stream<List<RecurringRule>> watchRules() =>
-      (db.select(db.recurringRules)..orderBy([(r) => OrderingTerm.asc(r.nextDate)])).watch();
+      (db.select(db.recurringRules)
+            ..where((r) => r.deleted.equals(false))
+            ..orderBy([(r) => OrderingTerm.asc(r.nextDate)]))
+          .watch();
 
   /// Creates a repeating item. The first transaction is on [start];
   /// if that is today or earlier it is added right away.
@@ -33,11 +37,19 @@ class RecurringRepository {
           frequency: frequency.index,
           startDate: start,
           nextDate: start,
+          updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
         ));
     await processDue(now: now);
   }
 
-  Future<void> deleteRule(int id) => (db.delete(db.recurringRules)..where((r) => r.id.equals(id))).go();
+  /// Stops a rule (kept, marked deleted, so the stop reaches other devices).
+  Future<void> deleteRule(int id) => (db.update(db.recurringRules)..where((r) => r.id.equals(id))).write(
+      RecurringRulesCompanion(deleted: const Value(true), updatedAt: Value(DateTime.now().millisecondsSinceEpoch)));
+
+  /// Id of the transaction a rule makes on a date. The same on every device,
+  /// so two phones that both add a due item do not make a duplicate.
+  static String occurrenceUid(String ruleUid, DateTime date) =>
+      const Uuid().v5(Namespace.url.value, 'money-app:$ruleUid:${date.year}-${date.month}-${date.day}');
 
   /// Adds every repeating transaction that is due up to today.
   /// Safe to call many times: each date is added only once.
@@ -47,22 +59,29 @@ class RecurringRepository {
     final endOfToday = DateTime(today.year, today.month, today.day + 1);
     return db.transaction(() async {
       var added = 0;
-      final due = await (db.select(db.recurringRules)..where((r) => r.nextDate.isSmallerThanValue(endOfToday))).get();
+      final due = await (db.select(db.recurringRules)
+            ..where((r) => r.deleted.equals(false) & r.nextDate.isSmallerThanValue(endOfToday)))
+          .get();
       for (final rule in due) {
         var next = rule.nextDate;
         while (next.isBefore(endOfToday)) {
-          await db.into(db.transactions).insert(TransactionsCompanion.insert(
-                type: rule.type,
-                amountCents: rule.amountCents,
-                categoryId: rule.categoryId,
-                note: Value(rule.note),
-                date: next,
-              ));
-          added++;
+          final inserted = await db.into(db.transactions).insert(
+                TransactionsCompanion.insert(
+                  uid: Value(occurrenceUid(rule.uid, next)),
+                  type: rule.type,
+                  amountCents: rule.amountCents,
+                  categoryId: rule.categoryId,
+                  note: Value(rule.note),
+                  date: next,
+                  updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+                ),
+                mode: InsertMode.insertOrIgnore, // already there (e.g. synced from another phone)
+              );
+          if (inserted > 0) added++;
           next = nextOccurrence(rule.startDate, next, RepeatFrequency.values[rule.frequency]);
         }
         await (db.update(db.recurringRules)..where((r) => r.id.equals(rule.id)))
-            .write(RecurringRulesCompanion(nextDate: Value(next)));
+            .write(RecurringRulesCompanion(nextDate: Value(next), updatedAt: Value(DateTime.now().millisecondsSinceEpoch)));
       }
       return added;
     });

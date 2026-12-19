@@ -31,19 +31,21 @@ class TransactionRepository {
 
   final AppDatabase db;
 
+  static int nowMs() => DateTime.now().millisecondsSinceEpoch;
+
   static DateTime monthStart(DateTime d) => DateTime(d.year, d.month);
   static DateTime nextMonthStart(DateTime d) => DateTime(d.year, d.month + 1);
 
   Stream<List<Transaction>> watchMonth(DateTime month) {
     final q = db.select(db.transactions)
-      ..where((t) => t.date.isBiggerOrEqualValue(monthStart(month)) & t.date.isSmallerThanValue(nextMonthStart(month)))
+      ..where((t) => t.deleted.equals(false) & t.date.isBiggerOrEqualValue(monthStart(month)) & t.date.isSmallerThanValue(nextMonthStart(month)))
       ..orderBy([(t) => OrderingTerm.desc(t.date), (t) => OrderingTerm.desc(t.id)]);
     return q.watch();
   }
 
   Stream<List<Transaction>> watchRange(DateTime from, DateTime to) {
     final q = db.select(db.transactions)
-      ..where((t) => t.date.isBiggerOrEqualValue(from) & t.date.isSmallerThanValue(to))
+      ..where((t) => t.deleted.equals(false) & t.date.isBiggerOrEqualValue(from) & t.date.isSmallerThanValue(to))
       ..orderBy([(t) => OrderingTerm.desc(t.date), (t) => OrderingTerm.desc(t.id)]);
     return q.watch();
   }
@@ -76,11 +78,13 @@ class TransactionRepository {
 
   /// Every transaction, oldest first (for export).
   Future<List<Transaction>> all() => (db.select(db.transactions)
+        ..where((t) => t.deleted.equals(false))
         ..orderBy([(t) => OrderingTerm.asc(t.date), (t) => OrderingTerm.asc(t.id)]))
       .get();
 
   Stream<List<Transaction>> watchRecent({int limit = 5}) {
     final q = db.select(db.transactions)
+      ..where((t) => t.deleted.equals(false))
       ..orderBy([(t) => OrderingTerm.desc(t.date), (t) => OrderingTerm.desc(t.id)])
       ..limit(limit);
     return q.watch();
@@ -91,7 +95,7 @@ class TransactionRepository {
     return db
         .customSelect(
           'SELECT COALESCE(SUM(CASE WHEN type = 1 THEN amount_cents ELSE -amount_cents END), 0) AS balance '
-          'FROM transactions',
+          'FROM transactions WHERE deleted = 0',
           readsFrom: {db.transactions},
         )
         .watchSingle()
@@ -125,15 +129,20 @@ class TransactionRepository {
           categoryId: categoryId,
           note: Value(_clean(note)),
           date: date,
+          updatedAt: Value(nowMs()),
         ));
   }
 
-  Future<void> update(Transaction t) => db.update(db.transactions).replace(t.copyWith(note: Value(_clean(t.note))));
+  Future<void> update(Transaction t) =>
+      db.update(db.transactions).replace(t.copyWith(note: Value(_clean(t.note)), updatedAt: nowMs()));
 
-  Future<void> delete(int id) => (db.delete(db.transactions)..where((t) => t.id.equals(id))).go();
+  /// Hides the transaction. It is kept (marked deleted) so the delete reaches other devices.
+  Future<void> delete(int id) => (db.update(db.transactions)..where((t) => t.id.equals(id)))
+      .write(TransactionsCompanion(deleted: const Value(true), updatedAt: Value(nowMs())));
 
   /// Puts back a transaction that was just deleted (for "Undo").
-  Future<void> restore(Transaction t) => db.into(db.transactions).insert(t);
+  Future<void> restore(Transaction t) => (db.update(db.transactions)..where((x) => x.id.equals(t.id)))
+      .write(TransactionsCompanion(deleted: const Value(false), updatedAt: Value(nowMs())));
 
   static String? _clean(String? note) {
     final n = note?.trim();

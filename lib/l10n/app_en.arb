@@ -111,5 +111,45 @@
   "lastSixMonths": "Income and spending, last 6 months",
   "exportEmpty": "Nothing to export yet.",
   "exportFailed": "Could not export the file.",
-  "noSpendingThisMonth": "No spending this month."
+  "noSpendingThisMonth": "No spending this month.",
+  "account": "Account and sync",
+  "accountSubtitleOff": "Log in to keep your data safe in the cloud and use it on other devices",
+  "email": "Email",
+  "password": "Password (6 or more characters)",
+  "logIn": "Log in",
+  "createAccount": "Create account",
+  "haveAccount": "I already have an account",
+  "noAccount": "I'm new, create an account",
+  "logOut": "Log out",
+  "syncNow": "Sync now",
+  "syncing": "Syncing...",
+  "syncedAt": "Last synced: {time}",
+  "syncError": "Sync failed. Check your internet and try again.",
+  "notSyncedYet": "Not synced yet",
+  "loginFailed": "Wrong email or password.",
+  "confirmEmail": "Check your email and open the link, then log in.",
+  "errorGeneric": "Something went wrong: {message}",
+  "loggedInAs": "Logged in as {email}",
+  "logOutNote": "Your data stays on this phone. It stops syncing until you log in again.",
+  "@syncedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorGeneric": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "@loggedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

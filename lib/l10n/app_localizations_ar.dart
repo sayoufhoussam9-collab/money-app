@@ -261,4 +261,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noSpendingThisMonth => 'لا مصاريف هذا الشهر.';
+
+  @override
+  String get account => 'الحساب والمزامنة';
+
+  @override
+  String get accountSubtitleOff =>
+      'سجّل الدخول لحفظ بياناتك في السحابة واستخدامها على أجهزة أخرى';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور (6 أحرف أو أكثر)';
+
+  @override
+  String get logIn => 'تسجيل الدخول';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get haveAccount => 'لدي حساب';
+
+  @override
+  String get noAccount => 'أنا جديد، أنشئ حساباً';
+
+  @override
+  String get logOut => 'تسجيل الخروج';
+
+  @override
+  String get syncNow => 'زامن الآن';
+
+  @override
+  String get syncing => 'جارٍ المزامنة...';
+
+  @override
+  String syncedAt(String time) {
+    return 'آخر مزامنة: $time';
+  }
+
+  @override
+  String get syncError => 'فشلت المزامنة. تحقق من الإنترنت وحاول مجدداً.';
+
+  @override
+  String get notSyncedYet => 'لم تتم المزامنة بعد';
+
+  @override
+  String get loginFailed => 'البريد أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get confirmEmail => 'افتح الرابط في بريدك ثم سجّل الدخول.';
+
+  @override
+  String errorGeneric(String message) {
+    return 'حدث خطأ: $message';
+  }
+
+  @override
+  String loggedInAs(String email) {
+    return 'مسجّل باسم $email';
+  }
+
+  @override
+  String get logOutNote =>
+      'بياناتك تبقى على هذا الهاتف. تتوقف المزامنة حتى تسجّل الدخول مجدداً.';
 }
