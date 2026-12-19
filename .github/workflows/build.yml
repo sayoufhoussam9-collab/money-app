@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# Only the newest commit of a branch builds; an older build still running is stopped,
+# so it cannot replace the test APK with an older version.
+concurrency:
+  group: build-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
