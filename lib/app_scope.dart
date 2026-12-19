@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/account_controller.dart';
 import 'data/budget_repository.dart';
 import 'data/database.dart';
 import 'data/recurring_repository.dart';
@@ -17,6 +18,9 @@ class AppData {
   final TransactionRepository transactions;
   final BudgetRepository budgets;
   final RecurringRepository recurring;
+
+  /// Null when cloud sync is not set up in this build.
+  AccountController? account;
 }
 
 /// Gives every screen access to the data and the settings.

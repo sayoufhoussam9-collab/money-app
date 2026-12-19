@@ -265,4 +265,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSpendingThisMonth => 'No spending this month.';
+
+  @override
+  String get account => 'Account and sync';
+
+  @override
+  String get accountSubtitleOff =>
+      'Log in to keep your data safe in the cloud and use it on other devices';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password (6 or more characters)';
+
+  @override
+  String get logIn => 'Log in';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get haveAccount => 'I already have an account';
+
+  @override
+  String get noAccount => 'I\'m new, create an account';
+
+  @override
+  String get logOut => 'Log out';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncing => 'Syncing...';
+
+  @override
+  String syncedAt(String time) {
+    return 'Last synced: $time';
+  }
+
+  @override
+  String get syncError => 'Sync failed. Check your internet and try again.';
+
+  @override
+  String get notSyncedYet => 'Not synced yet';
+
+  @override
+  String get loginFailed => 'Wrong email or password.';
+
+  @override
+  String get confirmEmail => 'Check your email and open the link, then log in.';
+
+  @override
+  String errorGeneric(String message) {
+    return 'Something went wrong: $message';
+  }
+
+  @override
+  String loggedInAs(String email) {
+    return 'Logged in as $email';
+  }
+
+  @override
+  String get logOutNote =>
+      'Your data stays on this phone. It stops syncing until you log in again.';
 }

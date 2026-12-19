@@ -26,7 +26,12 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --release --target-platform android-arm64
+      # Supabase values come from repository variables (Settings > Secrets and variables > Actions > Variables).
+      # Without them the app builds without cloud sync.
+      - run: >-
+          flutter build apk --release --target-platform android-arm64
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: money-app-apk

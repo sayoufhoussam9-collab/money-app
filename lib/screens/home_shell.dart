@@ -28,7 +28,11 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => AppScope.of(context).data.recurring.processDue(),
+      onResume: () async {
+        final data = AppScope.of(context).data;
+        await data.recurring.processDue();
+        await data.account?.sync?.sync();
+      },
     );
   }
 
