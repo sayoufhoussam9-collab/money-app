@@ -27,6 +27,6 @@ flutter test
 2. Core tracking, saved on the phone, done (database: Drift; after changing lib/data/database.dart run `dart run build_runner build`)
 3. Budgets and repeating items (done)
 4. Reports, dark theme polish, CSV export (done)
-5. Login and cloud sync (Supabase: run supabase/schema.sql once in the SQL Editor; set repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY)
+5. Login and cloud sync (Supabase: run supabase/schema.sql once in the SQL Editor; URL and publishable key are in config/supabase.json; run with `flutter run --dart-define-from-file=config/supabase.json`)
 6. Polish and test
 7. Desktop and Google Play
