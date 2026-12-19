@@ -305,6 +305,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncError => 'فشلت المزامنة. تحقق من الإنترنت وحاول مجدداً.';
 
   @override
+  String get syncErrorSetup =>
+      'قاعدة البيانات السحابية تحتاج خطوة إعداد إضافية (الإذن مرفوض).';
+
+  @override
   String get notSyncedYet => 'لم تتم المزامنة بعد';
 
   @override

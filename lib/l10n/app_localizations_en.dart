@@ -309,6 +309,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncError => 'Sync failed. Check your internet and try again.';
 
   @override
+  String get syncErrorSetup =>
+      'The cloud database needs one more setup step (permission denied).';
+
+  @override
   String get notSyncedYet => 'Not synced yet';
 
   @override

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
-import 'package:material_ui/material_ui.dart' show ChangeNotifier;
+import 'package:material_ui/material_ui.dart' show ChangeNotifier, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database.dart';
@@ -33,6 +33,13 @@ class SyncService extends ChangeNotifier {
   DateTime? lastSyncedAt;
   Object? lastError;
 
+  /// True when the cloud said "permission denied" (code 42501): the tables
+  /// need the GRANT lines from supabase/schema.sql.
+  bool get isPermissionError {
+    final text = '$lastError';
+    return text.contains('42501') || text.contains('permission denied');
+  }
+
   Future<void>? _running;
   bool _again = false;
   StreamSubscription<void>? _watch;
@@ -63,6 +70,7 @@ class SyncService extends ChangeNotifier {
       } catch (e) {
         state = SyncState.error;
         lastError = e;
+        debugPrint('Sync failed: $e');
         _again = false; // try again on the next change or when the app opens
       }
       notifyListeners();
