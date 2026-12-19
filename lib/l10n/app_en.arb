@@ -106,5 +106,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "spendingByCategory": "Spending by category",
+  "lastSixMonths": "Income and spending, last 6 months",
+  "exportEmpty": "Nothing to export yet.",
+  "exportFailed": "Could not export the file.",
+  "noSpendingThisMonth": "No spending this month."
 }

@@ -103,24 +103,40 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              DropdownButton<String?>(
+              // Compact filter button: a small icon, so it fits small phones in every language.
+              PopupMenuButton<String>(
                 key: const Key('categoryFilter'),
-                value: _categoryId,
-                underline: const SizedBox(),
-                icon: const Icon(Icons.filter_list),
-                onChanged: (v) => setState(() => _categoryId = v),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l.allCategories)),
+                tooltip: l.category,
+                icon: Icon(
+                  _categoryId == null ? Icons.filter_list : Icons.filter_alt,
+                  color: _categoryId == null ? null : theme.colorScheme.primary,
+                ),
+                onSelected: (v) => setState(() => _categoryId = v.isEmpty ? null : v),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: '', child: Text(l.allCategories)),
                   for (final c in defaultCategories)
-                    DropdownMenuItem(
+                    PopupMenuItem(
                       value: c.id,
-                      child: Row(children: [Icon(c.icon, color: c.color, size: 18), const SizedBox(width: 6), Text(c.label(l))]),
+                      child: Row(children: [Icon(c.icon, color: c.color, size: 18), const SizedBox(width: 8), Text(c.label(l))]),
                     ),
                 ],
               ),
             ],
           ),
         ),
+        if (_categoryId != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InputChip(
+                key: const Key('activeFilter'),
+                avatar: Icon(categoryById(_categoryId!).icon, color: categoryById(_categoryId!).color, size: 18),
+                label: Text(categoryById(_categoryId!).label(l)),
+                onDeleted: () => setState(() => _categoryId = null),
+              ),
+            ),
+          ),
         Expanded(
           child: StreamBuilder<List<Transaction>>(
             stream: repo.watchMonth(_month),

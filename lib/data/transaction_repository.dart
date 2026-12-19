@@ -10,6 +10,21 @@ class MonthSummary {
   final int expenseCents;
 }
 
+/// Spending of one category in a period.
+class CategoryTotal {
+  const CategoryTotal(this.categoryId, this.cents);
+  final String categoryId;
+  final int cents;
+}
+
+/// Income and spending of one month.
+class MonthTotals {
+  const MonthTotals({required this.month, required this.incomeCents, required this.expenseCents});
+  final DateTime month;
+  final int incomeCents;
+  final int expenseCents;
+}
+
 /// All reading and writing of transactions goes through here.
 class TransactionRepository {
   TransactionRepository(this.db);
@@ -25,6 +40,44 @@ class TransactionRepository {
       ..orderBy([(t) => OrderingTerm.desc(t.date), (t) => OrderingTerm.desc(t.id)]);
     return q.watch();
   }
+
+  Stream<List<Transaction>> watchRange(DateTime from, DateTime to) {
+    final q = db.select(db.transactions)
+      ..where((t) => t.date.isBiggerOrEqualValue(from) & t.date.isSmallerThanValue(to))
+      ..orderBy([(t) => OrderingTerm.desc(t.date), (t) => OrderingTerm.desc(t.id)]);
+    return q.watch();
+  }
+
+  /// Income and spending for the last [count] months, oldest first, ending with [month].
+  Stream<List<MonthTotals>> watchMonthlyTotals(DateTime month, {int count = 6}) {
+    final first = DateTime(month.year, month.month - count + 1);
+    return watchRange(first, nextMonthStart(month)).map((items) {
+      return [
+        for (var i = 0; i < count; i++)
+          () {
+            final m = DateTime(first.year, first.month + i);
+            final s = summarize(items.where((t) => t.date.year == m.year && t.date.month == m.month).toList());
+            return MonthTotals(month: m, incomeCents: s.incomeCents, expenseCents: s.expenseCents);
+          }(),
+      ];
+    });
+  }
+
+  /// Spending per category, the biggest first.
+  static List<CategoryTotal> spendingByCategory(List<Transaction> items) {
+    final totals = <String, int>{};
+    for (final t in items.where((t) => t.type == TransactionType.expense.index)) {
+      totals[t.categoryId] = (totals[t.categoryId] ?? 0) + t.amountCents;
+    }
+    final list = [for (final e in totals.entries) CategoryTotal(e.key, e.value)]
+      ..sort((a, b) => b.cents.compareTo(a.cents));
+    return list;
+  }
+
+  /// Every transaction, oldest first (for export).
+  Future<List<Transaction>> all() => (db.select(db.transactions)
+        ..orderBy([(t) => OrderingTerm.asc(t.date), (t) => OrderingTerm.asc(t.id)]))
+      .get();
 
   Stream<List<Transaction>> watchRecent({int limit = 5}) {
     final q = db.select(db.transactions)

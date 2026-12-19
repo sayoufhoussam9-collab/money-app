@@ -168,7 +168,7 @@ class _BudgetWarnings extends StatelessWidget {
               children: [
                 const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
                 const SizedBox(width: 8),
-                Text(l.budgetWarnings, style: theme.textTheme.titleMedium),
+                Expanded(child: Text(l.budgetWarnings, style: theme.textTheme.titleMedium)),
               ],
             ),
             for (final w in warnings) ...[

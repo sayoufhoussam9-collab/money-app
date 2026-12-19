@@ -75,5 +75,10 @@
   "stopRepeating": "إيقاف التكرار",
   "stopRepeatingConfirm": "إيقاف هذه العملية المتكررة؟ العمليات السابقة تبقى.",
   "everyWeek": "كل أسبوع",
-  "everyMonth": "كل شهر"
+  "everyMonth": "كل شهر",
+  "spendingByCategory": "المصاريف حسب الفئة",
+  "lastSixMonths": "الدخل والمصاريف، آخر 6 أشهر",
+  "exportEmpty": "لا يوجد شيء للتصدير بعد.",
+  "exportFailed": "تعذّر تصدير الملف.",
+  "noSpendingThisMonth": "لا مصاريف هذا الشهر."
 }

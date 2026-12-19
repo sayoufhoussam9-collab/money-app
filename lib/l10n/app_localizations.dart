@@ -550,6 +550,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every month'**
   String get everyMonth;
+
+  /// No description provided for @spendingByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get spendingByCategory;
+
+  /// No description provided for @lastSixMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and spending, last 6 months'**
+  String get lastSixMonths;
+
+  /// No description provided for @exportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export yet.'**
+  String get exportEmpty;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the file.'**
+  String get exportFailed;
+
+  /// No description provided for @noSpendingThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending this month.'**
+  String get noSpendingThisMonth;
 }
 
 class _AppLocalizationsDelegate

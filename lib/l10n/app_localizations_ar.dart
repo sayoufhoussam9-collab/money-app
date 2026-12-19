@@ -246,4 +246,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get everyMonth => 'كل شهر';
+
+  @override
+  String get spendingByCategory => 'المصاريف حسب الفئة';
+
+  @override
+  String get lastSixMonths => 'الدخل والمصاريف، آخر 6 أشهر';
+
+  @override
+  String get exportEmpty => 'لا يوجد شيء للتصدير بعد.';
+
+  @override
+  String get exportFailed => 'تعذّر تصدير الملف.';
+
+  @override
+  String get noSpendingThisMonth => 'لا مصاريف هذا الشهر.';
 }
