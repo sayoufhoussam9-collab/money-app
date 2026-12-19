@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# The fixed TEST signing key is kept on purpose (see test-signing/key.properties).
+!test-signing/key.properties
+!test-signing/test-release.jks

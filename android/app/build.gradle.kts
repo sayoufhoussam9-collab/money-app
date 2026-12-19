@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Fixed signing key for test builds, so updates install over the old app.
+val testSigning = Properties().apply {
+    val f = rootProject.file("test-signing/key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -29,11 +37,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("test") {
+            if (testSigning.getProperty("storeFile") != null) {
+                storeFile = file(testSigning.getProperty("storeFile"))
+                storePassword = testSigning.getProperty("storePassword")
+                keyAlias = testSigning.getProperty("keyAlias")
+                keyPassword = testSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (testSigning.getProperty("storeFile") != null) {
+                signingConfigs.getByName("test")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

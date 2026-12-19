@@ -34,7 +34,7 @@ jobs:
       - run: flutter test
       # Supabase project URL and publishable key (client values, safe in the app; data is
       # protected by Row Level Security). Never put the secret key or DB password here.
-      - run: flutter build apk --release --target-platform android-arm64 --dart-define-from-file=config/supabase.json
+      - run: flutter build apk --release --target-platform android-arm64 --dart-define-from-file=config/supabase.json --build-number=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: money-app-apk
