@@ -125,6 +125,7 @@
   "syncing": "Syncing...",
   "syncedAt": "Last synced: {time}",
   "syncError": "Sync failed. Check your internet and try again.",
+  "syncErrorSetup": "The cloud database needs one more setup step (permission denied).",
   "notSyncedYet": "Not synced yet",
   "loginFailed": "Wrong email or password.",
   "confirmEmail": "Check your email and open the link, then log in.",

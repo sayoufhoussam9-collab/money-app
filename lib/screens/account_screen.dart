@@ -141,7 +141,7 @@ class _SyncStatus extends StatelessWidget {
       status = l.syncing;
       color = theme.colorScheme.onSurfaceVariant;
     } else if (sync.state == SyncState.error) {
-      status = l.syncError;
+      status = sync.isPermissionError ? l.syncErrorSetup : l.syncError;
       color = AppColors.expense;
     } else if (sync.lastSyncedAt != null) {
       status = l.syncedAt(DateFormat('HH:mm', locale).format(sync.lastSyncedAt!));
@@ -159,6 +159,15 @@ class _SyncStatus extends StatelessWidget {
         Text(l.loggedInAs(account.user?.email ?? ''), textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Text(status, key: const Key('syncStatus'), textAlign: TextAlign.center, style: TextStyle(color: color)),
+        if (sync != null && sync.state == SyncState.error && sync.lastError != null) ...[
+          const SizedBox(height: 8),
+          SelectableText(
+            '${sync.lastError}',
+            key: const Key('syncErrorDetails'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: sync == null || sync.state == SyncState.syncing ? null : sync.sync,

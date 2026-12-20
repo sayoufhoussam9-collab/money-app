@@ -659,6 +659,12 @@ abstract class AppLocalizations {
   /// **'Sync failed. Check your internet and try again.'**
   String get syncError;
 
+  /// No description provided for @syncErrorSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud database needs one more setup step (permission denied).'**
+  String get syncErrorSetup;
+
   /// No description provided for @notSyncedYet.
   ///
   /// In en, this message translates to:

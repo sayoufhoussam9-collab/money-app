@@ -54,6 +54,11 @@ begin
     execute format('create index if not exists %I on public.%I (user_id, synced_at)', t || '_user_synced', t);
     execute format('drop trigger if exists set_synced_at on public.%I', t);
     execute format('create trigger set_synced_at before insert or update on public.%I for each row execute function public.set_synced_at()', t);
+    -- New Supabase projects no longer give apps access to new tables by default.
+    -- Only logged-in users may use them; RLS below limits them to their own rows.
+    execute format('revoke all on public.%I from anon', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('grant select, insert, update, delete on public.%I to service_role', t);
     -- Row Level Security: each person can only see and change their own rows.
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "own rows" on public.%I', t);
