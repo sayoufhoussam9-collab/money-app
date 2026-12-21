@@ -47,10 +47,24 @@ create table if not exists public.recurring_rules (
   synced_at timestamptz not null default clock_timestamp()
 );
 
+-- Category changes: your own categories, and edits of the ready ones (id like 'food').
+create table if not exists public.categories (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id text not null,
+  type smallint not null,
+  name text,
+  icon text,
+  color bigint,
+  updated_at bigint not null,
+  deleted boolean not null default false,
+  synced_at timestamptz not null default clock_timestamp(),
+  primary key (user_id, id)
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['transactions', 'budgets', 'recurring_rules'] loop
+  foreach t in array array['transactions', 'budgets', 'recurring_rules', 'categories'] loop
     execute format('create index if not exists %I on public.%I (user_id, synced_at)', t || '_user_synced', t);
     execute format('drop trigger if exists set_synced_at on public.%I', t);
     execute format('create trigger set_synced_at before insert or update on public.%I for each row execute function public.set_synced_at()', t);

@@ -334,4 +334,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logOutNote =>
       'Your data stays on this phone. It stops syncing until you log in again.';
+
+  @override
+  String get catSavings => 'Savings (Jamiya)';
+
+  @override
+  String get catLoanPayment => 'Loan payment';
+
+  @override
+  String get catSavingsPayout => 'Jamiya payout';
+
+  @override
+  String get catLoanReceived => 'Loan received';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get categoryName => 'Name';
+
+  @override
+  String get icon => 'Icon';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get hiddenCategories => 'Hidden';
+
+  @override
+  String get hiddenCategoriesNote =>
+      'Hidden categories are not offered for new items. Old items keep them.';
+
+  @override
+  String get nameRequired => 'Please enter a name';
 }

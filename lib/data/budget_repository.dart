@@ -59,7 +59,7 @@ class BudgetRepository {
         for (final b in await (db.select(db.budgets)..where((b) => b.deleted.equals(false))).get()) b.categoryId: b.limitCents,
       };
       final list = [
-        for (final c in defaultCategories.where((c) => c.type == TransactionType.expense))
+        for (final c in allCategories.where((c) => c.type == TransactionType.expense && (!c.hidden || limits.containsKey(c.id))))
           BudgetStatus(categoryId: c.id, spentCents: spent[c.id] ?? 0, limitCents: limits[c.id]),
       ];
       // Keep the category order, but put the ones with a limit first.

@@ -5,6 +5,7 @@ import '../data/csv_export.dart';
 import '../l10n/app_localizations.dart';
 import '../settings_controller.dart';
 import 'account_screen.dart';
+import 'categories_screen.dart';
 import 'recurring_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -15,8 +16,6 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    void soon() => ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l.comingSoon)));
 
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
@@ -67,7 +66,12 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AccountScreen(account: account))),
                 ),
               ),
-            ListTile(leading: const Icon(Icons.category_outlined), title: Text(l.categories), onTap: soon),
+            ListTile(
+              key: const Key('categoriesTile'),
+              leading: const Icon(Icons.category_outlined),
+              title: Text(l.categories),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CategoriesScreen())),
+            ),
             ListTile(leading: const Icon(Icons.repeat), title: Text(l.repeatingItems), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RecurringScreen()))),
             ListTile(leading: const Icon(Icons.file_download_outlined), title: Text(l.exportCsv), onTap: () => _export(context)),
           ],

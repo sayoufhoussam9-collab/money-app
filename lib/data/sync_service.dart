@@ -79,7 +79,7 @@ class SyncService extends ChangeNotifier {
 
   /// Syncs a few seconds after any local change, and stops when [stop] is called.
   void startAutoSync() {
-    _watch ??= db.tableUpdates(TableUpdateQuery.onAllTables([db.transactions, db.budgets, db.recurringRules])).listen((_) {
+    _watch ??= db.tableUpdates(TableUpdateQuery.onAllTables([db.transactions, db.budgets, db.recurringRules, db.categories])).listen((_) {
       if (_applying) return;
       _debounce?.cancel();
       _debounce = Timer(const Duration(seconds: 3), sync);
@@ -130,6 +130,11 @@ class SyncService extends ChangeNotifier {
       await remote.upsert('recurring_rules', [for (final r in rules) ruleToRemote(r, userId)], onConflict: 'uid');
       maxSent = [maxSent, ...rules.map((r) => r.updatedAt)].reduce(_max);
     }
+    final cats = await (db.select(db.categories)..where((c) => c.updatedAt.isBiggerThanValue(since))).get();
+    if (cats.isNotEmpty) {
+      await remote.upsert('categories', [for (final c in cats) categoryToRemote(c, userId)], onConflict: 'user_id,id');
+      maxSent = [maxSent, ...cats.map((c) => c.updatedAt)].reduce(_max);
+    }
     await prefs.setInt(_key('pushedUpTo'), maxSent > cap ? cap : maxSent);
   }
 
@@ -138,7 +143,7 @@ class SyncService extends ChangeNotifier {
   Future<void> _pull(SharedPreferences prefs) async {
     _applying = true;
     try {
-      for (final table in ['transactions', 'budgets', 'recurring_rules']) {
+      for (final table in ['categories', 'transactions', 'budgets', 'recurring_rules']) {
         final since = prefs.getString(_key('pulled.$table'));
         final rows = await remote.changedSince(table, since);
         if (rows.isEmpty) continue;
@@ -151,6 +156,8 @@ class SyncService extends ChangeNotifier {
                 await _mergeBudget(row);
               case 'recurring_rules':
                 await _mergeRule(row);
+              case 'categories':
+                await _mergeCategory(row);
             }
           }
         });
@@ -220,6 +227,22 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+  Future<void> _mergeCategory(Map<String, dynamic> r) async {
+    final id = r['id'] as String;
+    final local = await (db.select(db.categories)..where((c) => c.id.equals(id))).getSingleOrNull();
+    final remoteUpdated = _int(r['updated_at']);
+    if (local != null && local.updatedAt >= remoteUpdated) return;
+    await db.into(db.categories).insertOnConflictUpdate(CategoriesCompanion(
+          id: Value(id),
+          type: Value(_int(r['type'])),
+          name: Value(r['name'] as String?),
+          iconKey: Value(r['icon'] as String?),
+          color: Value(r['color'] == null ? null : _int(r['color'])),
+          updatedAt: Value(remoteUpdated),
+          deleted: Value(r['deleted'] as bool? ?? false),
+        ));
+  }
+
   static int _max(int a, int b) => a > b ? a : b;
   static int _int(Object? v) => (v as num).toInt();
   static DateTime _date(Object? v) => DateTime.parse(v as String).toLocal();
@@ -261,4 +284,15 @@ Map<String, dynamic> ruleToRemote(RecurringRule r, String userId) => {
       'next_date': _ts(r.nextDate),
       'updated_at': r.updatedAt,
       'deleted': r.deleted,
+    };
+
+Map<String, dynamic> categoryToRemote(CategoryRow c, String userId) => {
+      'user_id': userId,
+      'id': c.id,
+      'type': c.type,
+      'name': c.name,
+      'icon': c.iconKey,
+      'color': c.color,
+      'updated_at': c.updatedAt,
+      'deleted': c.deleted,
     };

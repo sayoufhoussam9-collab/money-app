@@ -146,7 +146,10 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final color = _type == TransactionType.expense ? AppColors.expense : AppColors.income;
-    final categories = defaultCategories.where((c) => c.type == _type).toList();
+    final categories = visibleCategories(_type);
+    // An old item may use a category that is hidden now: still show it.
+    final current = categoryById(_categoryId ?? '');
+    if (_categoryId == current.id && current.type == _type && !categories.contains(current)) categories.add(current);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

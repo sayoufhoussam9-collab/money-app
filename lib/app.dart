@@ -14,12 +14,13 @@ class MoneyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
+    return ListenableBuilder(
+      listenable: Listenable.merge([settings, data.categories]),
+      builder: (context, _) => AppScope(
       data: data,
       settings: settings,
-      child: ListenableBuilder(
-      listenable: settings,
-      builder: (context, _) => MaterialApp(
+      categoriesVersion: data.categories.version,
+      child: MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),

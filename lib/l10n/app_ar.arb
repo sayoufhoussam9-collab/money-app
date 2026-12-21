@@ -100,5 +100,19 @@
   "confirmEmail": "افتح الرابط في بريدك ثم سجّل الدخول.",
   "errorGeneric": "حدث خطأ: {message}",
   "loggedInAs": "مسجّل باسم {email}",
-  "logOutNote": "بياناتك تبقى على هذا الهاتف. تتوقف المزامنة حتى تسجّل الدخول مجدداً."
+  "logOutNote": "بياناتك تبقى على هذا الهاتف. تتوقف المزامنة حتى تسجّل الدخول مجدداً.",
+  "catSavings": "توفير / جمعية",
+  "catLoanPayment": "دفعة قرض",
+  "catSavingsPayout": "قبض الجمعية",
+  "catLoanReceived": "قرض مستلم",
+  "addCategory": "إضافة فئة",
+  "editCategory": "تعديل الفئة",
+  "categoryName": "الاسم",
+  "icon": "الأيقونة",
+  "color": "اللون",
+  "hide": "إخفاء",
+  "show": "إظهار",
+  "hiddenCategories": "مخفية",
+  "hiddenCategoriesNote": "الفئات المخفية لا تظهر عند إضافة عملية جديدة. العمليات القديمة تبقى كما هي.",
+  "nameRequired": "أدخل اسماً"
 }

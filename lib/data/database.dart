@@ -59,12 +59,28 @@ class RecurringRules extends Table with SyncColumns {
   DateTimeColumn get nextDate => dateTime()();
 }
 
-@DriftDatabase(tables: [Transactions, Budgets, RecurringRules])
+/// Changes to categories: your own new ones, and edits of the ready ones.
+/// [id] is the ready category's id (like 'food') or a new uid for your own.
+/// For a ready category, a null name/icon/color means "keep the ready one".
+/// deleted = true hides the category from the lists; old items still show it.
+@DataClassName('CategoryRow')
+class Categories extends Table with SyncColumns {
+  TextColumn get id => text()();
+  IntColumn get type => integer()();
+  TextColumn get name => text().nullable()();
+  TextColumn get iconKey => text().nullable()();
+  IntColumn get color => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Transactions, Budgets, RecurringRules, Categories])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -101,6 +117,7 @@ class AppDatabase extends _$AppDatabase {
             await customStatement('UPDATE budgets SET updated_at = $now');
           }
           if (from < 3) await _createSyncIndexes();
+          if (from < 4) await m.createTable(categories);
         },
       );
 
