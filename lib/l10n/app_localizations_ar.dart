@@ -330,4 +330,47 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get logOutNote =>
       'بياناتك تبقى على هذا الهاتف. تتوقف المزامنة حتى تسجّل الدخول مجدداً.';
+
+  @override
+  String get catSavings => 'توفير / جمعية';
+
+  @override
+  String get catLoanPayment => 'دفعة قرض';
+
+  @override
+  String get catSavingsPayout => 'قبض الجمعية';
+
+  @override
+  String get catLoanReceived => 'قرض مستلم';
+
+  @override
+  String get addCategory => 'إضافة فئة';
+
+  @override
+  String get editCategory => 'تعديل الفئة';
+
+  @override
+  String get categoryName => 'الاسم';
+
+  @override
+  String get icon => 'الأيقونة';
+
+  @override
+  String get color => 'اللون';
+
+  @override
+  String get hide => 'إخفاء';
+
+  @override
+  String get show => 'إظهار';
+
+  @override
+  String get hiddenCategories => 'مخفية';
+
+  @override
+  String get hiddenCategoriesNote =>
+      'الفئات المخفية لا تظهر عند إضافة عملية جديدة. العمليات القديمة تبقى كما هي.';
+
+  @override
+  String get nameRequired => 'أدخل اسماً';
 }

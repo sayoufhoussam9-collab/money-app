@@ -700,6 +700,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data stays on this phone. It stops syncing until you log in again.'**
   String get logOutNote;
+
+  /// No description provided for @catSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings (Jamiya)'**
+  String get catSavings;
+
+  /// No description provided for @catLoanPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan payment'**
+  String get catLoanPayment;
+
+  /// No description provided for @catSavingsPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamiya payout'**
+  String get catSavingsPayout;
+
+  /// No description provided for @catLoanReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan received'**
+  String get catLoanReceived;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get categoryName;
+
+  /// No description provided for @icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get icon;
+
+  /// No description provided for @color.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @hiddenCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenCategories;
+
+  /// No description provided for @hiddenCategoriesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden categories are not offered for new items. Old items keep them.'**
+  String get hiddenCategoriesNote;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name'**
+  String get nameRequired;
 }
 
 class _AppLocalizationsDelegate

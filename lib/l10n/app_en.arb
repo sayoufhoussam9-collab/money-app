@@ -152,5 +152,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "catSavings": "Savings (Jamiya)",
+  "catLoanPayment": "Loan payment",
+  "catSavingsPayout": "Jamiya payout",
+  "catLoanReceived": "Loan received",
+  "addCategory": "Add category",
+  "editCategory": "Edit category",
+  "categoryName": "Name",
+  "icon": "Icon",
+  "color": "Color",
+  "hide": "Hide",
+  "show": "Show",
+  "hiddenCategories": "Hidden",
+  "hiddenCategoriesNote": "Hidden categories are not offered for new items. Old items keep them.",
+  "nameRequired": "Please enter a name"
 }

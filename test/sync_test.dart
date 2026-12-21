@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/app_scope.dart';
+import 'package:money_app/data/category_repository.dart';
 import 'package:money_app/data/database.dart';
 import 'package:money_app/data/recurring_repository.dart';
 import 'package:money_app/data/sync_service.dart';
@@ -140,6 +141,36 @@ void main() {
     final rentB = (await _visible(b)).where((t) => t.categoryId == 'rent').toList();
     expect(rentA.length, 2); // November and December, once each
     expect(rentB.length, 2);
+  });
+
+  test('own categories and changes to ready ones sync to the other phone', () async {
+    final remote = FakeRemote();
+    final a = _device(), b = _device();
+    addTearDown(() async {
+      allCategories = defaultCategories;
+      await a.db.close();
+      await b.db.close();
+    });
+    final syncA = SyncService(a.db, remote, userId: 'u1', deviceTag: 'A');
+    final syncB = SyncService(b.db, remote, userId: 'u1', deviceTag: 'B');
+
+    final id = await a.categories.add(type: TransactionType.expense, name: 'Generator', iconKey: 'power', color: categoryColors[1]);
+    await a.categories.edit(categoryById('food'), name: 'Food & drinks', iconKey: 'coffee', color: categoryColors[0]);
+    await a.categories.setHidden(categoryById('education'), true);
+    await syncA.sync();
+    await syncB.sync();
+
+    final onB = buildCategories(await b.db.select(b.db.categories).get());
+    Category find(String id) => onB.firstWhere((c) => c.id == id);
+    expect(find(id).name, 'Generator');
+    expect(find(id).iconKey, 'power');
+    expect(find(id).isDefault, false);
+    expect(find('food').name, 'Food & drinks');
+    expect(find('education').hidden, true);
+    // Own categories come before "Other".
+    final expense = onB.where((c) => c.type == TransactionType.expense).toList();
+    expect(expense.last.id, 'other_expense');
+    expect(expense[expense.length - 2].id, id);
   });
 
   test('sync failure is reported and the next sync sends the changes', () async {

@@ -316,6 +316,56 @@ void main() {
     expect(find.text('75%'), findsOneWidget);
   });
 
+  test('new ready categories for savings and loans exist', () {
+    final ids = defaultCategories.map((c) => c.id).toSet();
+    expect(ids, containsAll(['savings', 'loan_payment', 'savings_payout', 'loan_received']));
+    final en = AppLocalizationsEn();
+    expect(categoryById('savings').label(en), 'Savings (Jamiya)');
+    expect(categoryById('loan_received').type, TransactionType.income);
+  });
+
+  testWidgets('add your own category, use it, then hide a ready one', (tester) async {
+    addTearDown(() => allCategories = defaultCategories);
+    final data = _data();
+    await _pumpApp(tester, data: data);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('categoriesTile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Savings (Jamiya)'), findsOneWidget);
+
+    // Add "Generator".
+    await tester.tap(find.byKey(const Key('addCategory')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('saveCategory')));
+    await tester.pump();
+    expect(find.text('Please enter a name'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('categoryNameField')), 'Generator');
+    await tester.tap(find.byKey(const Key('icon-power')));
+    await tester.tap(find.byKey(const Key('saveCategory')));
+    await _settleDb(tester);
+    expect(find.text('Generator'), findsOneWidget);
+
+    // Hide "Education": it moves to the Hidden list.
+    await tester.tap(find.byKey(const Key('hide-education')));
+    await _settleDb(tester);
+    expect(find.byKey(const Key('hidden-education')), findsOneWidget);
+    expect(find.byKey(const Key('hide-other_expense')), findsNothing);
+
+    // The add sheet offers Generator but not Education.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _addExpense(tester, ['2', '5'], 'Generator');
+    final saved = await tester.runAsync(() => data.transactions.all());
+    expect(categoryById(saved!.single.categoryId).label(AppLocalizationsEn()), 'Generator');
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(find.text('Education'), findsNothing);
+  });
+
   testWidgets('every tab draws without errors in Arabic dark mode', (tester) async {
     final data = _data();
     await tester.runAsync(() async {
@@ -342,6 +392,21 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'tab $icon');
     }
     expect(find.text('غداء · اليوم'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('categoriesTile')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'categories');
+    await tester.tap(find.byKey(const Key('category-savings')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'category dialog');
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

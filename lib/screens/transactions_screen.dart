@@ -114,7 +114,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 onSelected: (v) => setState(() => _categoryId = v.isEmpty ? null : v),
                 itemBuilder: (_) => [
                   PopupMenuItem(value: '', child: Text(l.allCategories)),
-                  for (final c in defaultCategories)
+                  for (final c in visibleCategories())
                     PopupMenuItem(
                       value: c.id,
                       child: Row(children: [Icon(c.icon, color: c.color, size: 18), const SizedBox(width: 8), Text(c.label(l))]),

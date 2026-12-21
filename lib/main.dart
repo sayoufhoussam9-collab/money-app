@@ -13,6 +13,7 @@ Future<void> main() async {
   final settings = SettingsController();
   await settings.load();
   final data = AppData(AppDatabase());
+  await data.categories.start();
   await data.recurring.processDue();
   if (CloudConfig.enabled) {
     try {
